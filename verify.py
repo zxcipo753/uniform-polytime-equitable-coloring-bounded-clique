@@ -2,8 +2,14 @@
 """Exact finite checks, constructive cut and divisible triangle-free engine.
 
 Use nonnegative integer keys and symmetric neighbor sets on input.
-All choices use sorted labels or integer keys. No network, packages, or files
-other than this source are required. See the companion manuscript (main.tex) for the scope of each routine.
+The finite coloring interface returns all r classes (parameter k) as
+explicit sets, including empty ones. This costs O(r) extra time and space
+when r >= n. The word-RAM algorithm of Theorem 1.1 returns a vertex-to-color
+map with unused colors implicit.
+
+All choices use sorted labels or integer keys. No network, packages, or
+files other than this source are required. See the companion manuscript
+(main.tex) for the scope of each routine.
 """
 import os
 for setting in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
@@ -76,6 +82,13 @@ def proper(g, parts):
 def valid(g, parts, k):
     return (proper(g, parts) and len(parts) == k
             and max(map(len, parts)) - min(map(len, parts)) <= 1)
+
+
+def near(g, parts, k):
+    s = len(g) // k
+    return (len(g) % k == 0 and proper(g, parts)
+            and len(parts) == k
+            and sorted(map(len, parts)) == [s-1] + [s]*(k-2) + [s+1])
 
 
 def floods(g):
@@ -209,10 +222,11 @@ def independent_shearer(g):
     return out
 
 
-def greedy_set(g, vertices, want):
+def greedy_set(g, vertices, want, *, index_order=False):
     remaining, out = set(vertices), set()
     while remaining and len(out) < want:
-        v = min(remaining, key=lambda x: (len(g[x] & remaining), x))
+        v = (min(remaining) if index_order else
+             min(remaining, key=lambda x: (len(g[x] & remaining), x)))
         out.add(v)
         remaining.difference_update(g[v] | {v})
     return out
@@ -234,6 +248,7 @@ def block_group(g, left, target, gamma):
         return None
     while len(B) > target:
         B.remove(max(sorted(B), key=lambda u: len(g[u] & B)))
+        C['block_trim'] += 1
     return B
 
 
@@ -255,10 +270,9 @@ def sparse_sample(h, A0, z):
             pr[v] = 0
     need(objective() >= init, 'sparsification promise')
     U = {v for v in h if pr[v]}
-    for x, y, w in tr:
-        if {x, y, w} <= U:
-            U.remove(x)
+    need(not tris(sub(h, U)), 'triangle-free sample')
     live = {v for v in U if len(h[v] & U) <= 16*A0}
+    C['sample_trim'] += len(U)-len(live)
     return independent_shearer(sub(h, live))
 
 
@@ -308,7 +322,9 @@ def pick_blocks(h, blocks, pi, eta, live=None):
 
 
 def independent_bounded(g, w):
-    """Try dyadic sampling scales. Large constants are never instantiated."""
+    """Use the triangle-free recurrence for w = 2 and dyadic scales for w >= 3."""
+    if w == 2:
+        return independent_shearer(g)
     best = greedy_set(g, g, len(g))
     for j in range(len(g).bit_length()):
         A0 = 1 << j
@@ -480,28 +496,27 @@ def cut(g, k, start=None, augmented=True, finder=independent_shearer):
         return None
     if a*n == k*len(A):
         return A, a, B, b, set()
-    p = (a*n-k*len(A))//k
-    f = n//k-p-len(M)
+    from_B = (a*n-k*len(A))//k  # floor of the offset
+    from_A = n//k-from_B-len(M)
     R = M | set().union(*(h[x] for x in M))
-    T = two_quota(g, A-R, B-R, f, p, finder)
+    T = two_quota(g, A-R, B-R, from_A, from_B, finder)
     if T is None:
         return None
     T |= M
     if len(A-T) == 2*(a-1) and exceptions(sub(g, A-T), a-1):
-        # Give the extra occurrence to A. Test the possible second pair
-        # obstruction in B explicitly at the new rounded orders.
-        for S in comb(sorted(A-R), f-1):
-            for U in comb(sorted(B-R), p+1):
-                V = set(S) | set(U) | M
-                if independent(g, V) and (len(B-V) != 2*b or
-                                          not exceptions(sub(g, B-V), b)):
+        # Lemma 5.1 forces an empty reservation and a crossing replacement.
+        need(from_A == 2 and from_B == 0 and not M, 'rerounding parameters')
+        for x in sorted(A):
+            for y in sorted(B-g[x]):
+                if len(B) != 2*b+1 or not exceptions(sub(g, B-{y}), b):
                     C['reround'] += 1
-                    return A-V, a-1, B-V, b, V
+                    return A-{x}, a-1, B-{y}, b, {x, y}
         return None
     return A-T, a-1, B-T, b, T
 
 
 def audit_cut(g, k, rec):
+    need(delta(g) <= k, 'parent degree')
     U, i, W, j, T = rec
     n = len(g)
     need(i+j+int(bool(T)) == k and min(i, j) >= 3, 'palette split')
@@ -1187,7 +1202,11 @@ def repair(g, parts):
 
 
 def insert_edges(g, k):
-    """Divisible, admissible, triangle-free, maximum degree at most k."""
+    """Admissible divisible input of maximum degree at most k.
+
+    The graph is triangle-free apart from a possible isolated padding
+    clique of order less than k.
+    """
     s = len(g)//k
     h = {v: set() for v in g}
     p = [set(sorted(g)[i::k]) for i in range(k)]
@@ -1349,7 +1368,9 @@ def triangle(g, k):
         if rec:
             audit_cut(g, k, rec)
             x, a, y, b, t = rec
-            C['rounded'] += 1
+            C['nondiv_cuts'] += 1
+            # Exactly the positive-offset cuts set aside a nonempty class.
+            C['offset_cuts'] += int(bool(t))
             return triangle(sub(g, x), a)+triangle(sub(g, y), b)+([t] if t else [])
     pad = set(range(-(k-len(g) % k), 0))
     H = sub(g, g)
@@ -1359,7 +1380,7 @@ def triangle(g, k):
 
 
 def ore_peel(g, k):
-    """Constructive test in Corollary 5 for triangle-free graphs."""
+    """Constructive test in Theorem 1.2 for triangle-free graphs."""
     need(k >= 7 and len(g) % k == 0 and len(g) >= 3*k and ore(g) <= 2*k,
          'Ore peel parameters')
     S = {v for v in g if len(g[v]) > k}
@@ -1371,18 +1392,14 @@ def ore_peel(g, k):
     if len(S) > s:
         return None
     want = s-len(S)
-    T = choose(g, Z, want)
-    if len(T) < want and len(Z) >= (k-1)*want:
-        h = {v: set() for v in Z}
-        P = [Z.copy()]+[set() for _ in range(k-2)]
-        for x, y in edges(sub(g, Z)):
-            h[x].add(y)
-            h[y].add(x)
-            U = next(U for U in P if x in U)
-            if y in U:
-                U.remove(x)
-                color_insert(h, P, x)
-        T = set(sorted(max(P, key=len))[:want])
+    if len(Z) >= (k-1)*want:
+        T = greedy_set(g, Z, want, index_order=True)
+        if len(T) < want:
+            P = ordinary(sub(g, Z), k-1)
+            T = set(sorted(max(P, key=len))[:want])
+            C['ore_fallback'] += 1
+    else:
+        T = choose(g, Z, want)
     if len(T) != want:
         return None
     S |= T
@@ -1687,13 +1704,26 @@ def cut_tests(scale):
                         counts['round'] += 1
     named(29, 'integer slack for simultaneous demands and reserves', counts['round'])
     named(30, 'ceiling and floor rounding of both child orders', counts['round'])
-    G = graph(19, [(i, j) for i in range(2, 5) for j in range(5, 8)] +
-              [(i, j) for i in range(2, 8) for j in range(8, 15)] +
-              [(0, 8), (1, 8)])
-    rec = cut(G, 9, set(range(8)), False)
-    need(rec is not None and len(rec[0]) == 7 and C['reround'] > 0, 'rerounding')
+    G = graph(19,
+              [(i, j) for i in range(2, 5) for j in range(5, 8)] +
+              [(i, j) for i in range(2) for j in range(8, 14)] +
+              [(i, j) for i in range(2, 5) for j in range(8, 13)] +
+              [(i, j) for i in range(5, 8) for j in range(13, 19)])
+    need(delta(G) <= 9 and not tris(G), 'rerounding parent')
+    first = two_quota(G, set(range(8)), set(range(8, 19)), 2, 0)
+    need(first == {0, 1} and exceptions(sub(G, set(range(8))-first), 3),
+         'initial pair leaves the odd biclique')
+    before = C['reround']
+    rec = cut(G, 9, start=set(range(8)), augmented=False)
+    need(rec is not None and C['reround'] == before+1, 'rerounding')
     audit_cut(G, 9, rec)
-    named(31, 'first-child odd biclique forces an extra vertex', 1)
+    U, i, W, j, T = rec
+    need((len(U), i, len(W), j) == (7, 3, 10, 5) and T == {0, 14},
+         'rerounded orders and crossing pair')
+    for R, q in ((U, i), (W, j)):
+        h = sub(G, R)
+        need(valid(h, triangle(h, q), q), 'rerounded child coloring')
+    named(31, 'triangle-free parent rerounded around a first-child biclique', 1)
     count = 0
     for k in range(8, 61):
         for a in range(4, k-3):
@@ -1816,7 +1846,7 @@ def exchange_tests(scale):
         h = graph(k*3, ((i, (i+1) % k) for i in range(k)))
         A = [{i, i+k, i+2*k} for i in range(k)]
         R = local_near(h, A)
-        need(proper(h, R) and [len(R[0]), len(R[-1])] == [2, 4], 'near')
+        need(near(h, R, k), 'near')
     named(48, 'compensation by a missing color preserves all other quotas', 8)
     for k in range(4, 11):
         h = bi(k, k)
@@ -1824,19 +1854,19 @@ def exchange_tests(scale):
         if k % 2:
             continue
         P += [{v, v+1} for v in range(k, 2*k, 2)]
-        need(valid(h, P, k) and proper(h, local_near(h, P)), 'near biclique')
+        need(valid(h, P, k) and near(h, local_near(h, P), k), 'near biclique')
     named(49, 'balanced even shores admit a near coloring', 4)
     for k in (3, 4, 5, 6):
         h = graph(2*k, [(i, j+k) for i in range(k) for j in range(k) if i != j])
         P = [{i, i+k} for i in range(k)]
         T = make_near(h, P)
-        need(proper(h, T) and sorted(map(len, T)) == [1]+[2]*(k-2)+[3], 'incoming')
+        need(near(h, T, k), 'incoming')
     named(50, 'nonadjacent incoming contacts at a fully occupied palette', 4)
     g = graph(12, [(i, (i+1) % 6) for i in range(6)]
               + [(i+6, 6+(i+1) % 6) for i in range(6)]
               + [(i, 6+(-i) % 6) for i in range(6)])
     T = [{v for v in g if (v if v < 6 else 2-v) % 3 == j} for j in range(3)]
-    need(valid(g, T, 3) and proper(g, make_near(g, T)), 'three compensation')
+    need(valid(g, T, 3) and near(g, make_near(g, T), 3), 'three compensation')
     named(51, 'three-color transfer on two joined chordless rings', 1)
     for b in range(3, 31):
         for d in (b, b+1):
@@ -1883,10 +1913,10 @@ def adversaries(scale):
                  ((saturated(k, 3*k+1, 103*k), k) for k in R))
     family_check(66, 'unbalanced rounding just below an integral quota',
                  ((saturated(k, 5*k-1, 207*k), k) for k in R))
-    family_check(67, 'saturated nonbipartite edge-maximal triangle-free inputs',
+    family_check(67, 'graphs maximal subject to the degree cap and triangle exclusion',
                  ((saturated(k, s*k, 1900*k+31*s+j), k) for k in R
                   for s in (3, 4, 6) for j in range(3 if scale else 1)))
-    family_check(68, 'bipartite label permutations with missing potentially tight edges',
+    family_check(68, 'bipartite inputs with permuted edge scan order',
                  ((saturated(k, 4*k+(j % k), 31*k+7*j, True), k) for k in R
                   for j in range(3 if scale else 1)))
     L = range(3, 15 if scale else 7)
@@ -1899,9 +1929,24 @@ def adversaries(scale):
     named(69, 'connected dense Ore family with unbounded degree excess', 3*len(L))
     family_check(70, 'Ore equality construction by removing the high class',
                  ((ore_family(l, s), 2*l+1) for l in L for s in (3, 4, 5)), ore_peel)
-    family_check(71, 'small high set with nonempty completion in residual vertices',
-                 ((union(bi(1, 2*k-2), graph(3*k+1)), k) for k in range(7, 23)),
-                 ore_peel)
+    # Here k = 7, s = 8 and U = {0}. The six smaller stars form Z.
+    # Each center precedes its leaves, so greedy takes just six of seven.
+    witness = union(bi(1, 13), *(bi(1, 6) for _ in range(6)))
+    Z = set(witness)-witness[0]-{0}
+    need(not tris(witness) and ore(witness) == 14 and len(Z) == 42
+         and len(greedy_set(witness, Z, 7, index_order=True)) == 6,
+         'Ore completion witness')
+
+    def check_completion(g, k):
+        before = C['ore_fallback']
+        result = ore_peel(g, k)
+        need(C['ore_fallback'] == before+int(g is witness),
+             'ordinary coloring fallback')
+        return result
+
+    isolates = ((union(bi(1, 2*k-2), graph(3*k+1)), k) for k in range(7, 23))
+    family_check(71, 'Ore completion from isolates and by ordinary coloring',
+                 itertools.chain(isolates, [(witness, 7)]), check_completion)
     family_check(72, 'exact Ore odd-shore obstruction with arbitrary imbalance',
                  ((bi(j, 2*k-j), k) for k in R for j in range(1, k+1, 2)),
                  pairs, True)
@@ -1921,7 +1966,7 @@ def adversaries(scale):
         need(valid(g, X, k) and local_near(g, X) is None, 'rigid controls')
         g[k].remove(k+1)
         g[k+1].remove(k)
-        need(proper(g, local_near(g, X)), 'loss of rigidity')
+        need(near(g, local_near(g, X), k), 'loss of rigidity')
     named(77, 'removing a clique edge enables a unit transfer', len(R))
     for k in R:
         g = bi(k, k-1, [(j, j) for j in range(k-1)])
@@ -1953,7 +1998,8 @@ def adversaries(scale):
         count += 1
     named(82, 'one exceptional component plus a rigid clique remainder', count)
     named(83, 'fully colored assemblies using actual disjoint recursive cuts', C['recurse'])
-    named(84, 'nondivisible assemblies using rounded recursive cuts', C['rounded'])
+    named(84, 'recursive cuts at nondivisible orders (%d zero, %d positive offsets)'
+          % (C['nondiv_cuts']-C['offset_cuts'], C['offset_cuts']), C['nondiv_cuts'])
 
 
 
@@ -1991,12 +2037,22 @@ def more_tests(scale):
         g = tri_blocks(t)
         T = block_group(g, set(range(3*t)), t, Fraction(1, 4))
         need(T and len(T) == t and independent(g, T), 'neighborhood restriction')
-    named(85, 'dense-block clique-number descent to sparse groups', 6)
+    g = graph(6, [(0, 1), (2, 3), (4, 5)])
+    before = C['block_trim']
+    T = block_group(g, set(g), 3, Fraction(1, 4))
+    need(C['block_trim'] == before+3 and T == {1, 3, 5}, 'maximum-degree trimming')
+    named(85, 'neighborhood restriction and maximum-degree group trimming', 7)
     for t in range(3, 10):
         g = tri_blocks(t)
         T = sparse_sample(g, 4, Fraction(1, 3))
-        need(T and independent(g, T), 'triangle trimming')
-    named(86, 'conditional sparse samples and removal of surviving triangles', 7)
+        need(T and independent(g, T), 'sparse sample independent set')
+    # The center is considered first. Its expected edge cost is 17/20,
+    # so it enters the sample with all its leaves and is then trimmed.
+    g = bi(1, 17)
+    before = C['sample_trim']
+    T = sparse_sample(g, 1, Fraction(1, 5))
+    need(C['sample_trim'] == before+1 and T == set(g)-{0}, 'high-degree trimming')
+    named(86, 'triangle-free conditional samples and high-degree trimming', 8)
     for t in range(3, 13):
         h = tri_blocks(t)
         blocks = [[set(range(3*i*t+j*t, 3*i*t+(j+1)*t)) for j in range(3)]
@@ -2008,7 +2064,7 @@ def more_tests(scale):
     total = 0
     for n in range(6, 39):
         for e in range(n*(n-1)//2+1):
-            d = 2*((n+2*e+n-1)//n)
+            d = (2*(n+2*e)+n-1)//n
             if d < n and e >= d:
                 need((n-1)**3*(n+2*e) >= n**3*(n-1+2*e-2*d),
                      'trimming growth')
@@ -2077,11 +2133,14 @@ def general_tests(scale):
             J, (A, B, a, b, M) = general_plateau(g, k)
             need(h == J and phi(h, k, A, a) >= baseline and a+b == k
                  and 16*min(a*(a+1), b*(b+1)) > k, 'both palettes large')
-            p = a*n-k*len(A)
-            need(0 <= 2*(p+k*len(M)) <= n and M <= A and independent(g, M)
+            p = Fraction(a*n, k)-len(A)
+            need(p >= 0 and (p != 0 or not M)
+                 and all(len(g[x] & A) <= a and len(g[x] & B) <= b for x in M),
+                 'reservation certificate')
+            need(2*(p+len(M)) <= Fraction(n, k) and M <= A and independent(g, M)
                  and delta(sub(g, B)) <= b and delta(sub(g, A)) <= a
                  and (not p or delta(sub(g, A-M)) < a)
-                 and (p < k or delta(sub(g, B)) < b), 'general stopping test')
+                 and (p < 1 or delta(sub(g, B)) < b), 'general stopping test')
             trials += 1
     named(93, 'symmetric multigraph completion preserving original edges', trials)
     named(94, 'genuine parallel edges with bounded total deficit', extra)
@@ -2142,6 +2201,9 @@ def barrier_tests(scale):
         need(delta(g) == k and ore(g) == 2*k and len(list(floods(g))) == 1
              and valid(g, P, k), 'explicit equal quota-barrier coloring')
         U, B, b, c, M = plateau(g, k, A)
+        eligible = {v for v in A if len(g[v] & A) == a}
+        need(eligible == centers and independent(g, eligible),
+             'unique maximal reservation')
         need(U == A and b == c == a and M == centers and len(M)+1 == s//2
              and min(len(g[y]) for y in B) > 0 and independent(g, B)
              and phi(g, k, A, a) == k*a*(2*a+1)*(a-1), 'unmovable reservation')
@@ -2232,8 +2294,10 @@ def main():
         shared_tests(scale)
     lo, hi = (54 if mode == 'adversarial' else 1), (53 if mode == 'self-test' else 107)
     need(DONE == set(range(lo, hi+1)), 'missing named checks')
-    print('PASS mode=%s named=%d constructed=%d negative=%d cuts=%d rounded=%d' %
-          (mode, len(DONE), C['outputs'], C['negative'], C['recurse'], C['rounded']))
+    print('PASS mode=%s named=%d constructed=%d negative=%d divisible_cuts=%d '
+          'nondiv_cuts=%d nondiv_zero_offset=%d nondiv_positive_offset=%d' %
+          (mode, len(DONE), C['outputs'], C['negative'], C['recurse'],
+           C['nondiv_cuts'], C['nondiv_cuts']-C['offset_cuts'], C['offset_cuts']))
 
 
 if __name__ == '__main__':

@@ -1,6 +1,7 @@
 # Uniform Polynomial-Time Equitable Coloring for Bounded-Clique Graphs at Exact Maximum-Degree and Ore Thresholds
 
-**Authors:** Peiwei Wu, Qian Peng (corresponding author: `qianpeng@student.unimelb.edu.au`)
+**Authors:** Peiwei Wu, Qian Peng (corresponding author: `qianpeng@student.unimelb.edu.au`)  
+**Zenodo DOI (all versions):** `10.5281/zenodo.25154441`
 
 ## Overview
 

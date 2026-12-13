@@ -2,8 +2,9 @@ cff-version: 1.2.0
 title: "Uniform Polynomial-Time Equitable Coloring for Bounded-Clique Graphs at Exact Maximum-Degree and Ore Thresholds"
 message: "If you use this preprint or verification suite, please cite it as below."
 type: article
-version: "1.0.0"
+version: "1.1.0"
 date-released: "2026-12-13"
+doi: "10.5281/zenodo.25154441"
 authors:
   - family-names: "Wu"
     given-names: "Peiwei"

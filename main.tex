@@ -192,8 +192,9 @@ Unbounded clique number & Limits on completing a prescribed cut & \ref{thm:barri
 We use a word RAM with $O(\log(n+2))$-bit words for indexed vertices,
 edge lists, colors and polynomially bounded counters. We charge for
 all words of longer integers. Ties are resolved in index order unless
-specified otherwise. The empty graph is immediate. For a promised
-$r\ge n$ use distinct colors and represent unused colors implicitly.
+specified otherwise. We return a coloring as a vertex-to-color map
+with unused colors implicit. The empty graph is immediate. For a
+promised $r\ge n$ use distinct colors.
 Reading an arbitrarily long binary encoding of $r$, if required, costs
 its length in addition. The large constants in \Thm{thm:main} serve to
 bound the exponent.
@@ -256,18 +257,29 @@ We use this conclusion at the palette of each child.
 
 \paragraph{Overlap with other regimes.}
 The equitable Johansson construction of Wu and Peng~\cite[Theorem~1]{WPj}
-already applies to triangle-free graphs under the bounds
-$r>2\cdot10^7\Delta/\log\Delta$ and
-$n>2\Delta+3\lceil n/r\rceil-6$ in its large-degree range.
-Their $K_t$-free result~\cite[Corollary~12.2(ii)]{WPj} includes the
-restrictions $3\Delta\le n<r^{1+1/(20t)}$ for the chosen degree bound.
+already covers triangle-free graphs of large maximum degree with
+palettes of order $\Delta/\log\Delta$ under an additional lower bound
+on $n$. Their $K_t$-free construction~\cite[Corollary~12.2(ii)]{WPj}
+requires a lower bound on $n$ in terms of the degree parameter and
+an upper bound in terms of $r$ and $t$.
 The local Reed midpoint construction~\cite{PWreed} assumes sufficiently
-large order. Cheng, Li, Sun and Wang~\cite{CLSW} treat the dense
-range $r\ge cn$ for fixed $c>0$ and sufficiently large $n$, including
-polynomial-time decision. Our interest is the simultaneous uniformity
-in $r$ and $n/r$ at every order for each fixed clique bound, including
-graphs with triangles. We make no priority claim for the triangle-free
-case.
+large order. We make no priority claim for the triangle-free case.
+
+At $n=rs$ with $s\ge3$, an equal $r$-coloring is precisely a
+$K_s$-factor in the complement. The bound $\Delta(G)\le r$ becomes
+\[
+ \delta(\overline G)\ge n-1-r=(1-1/s)n-1.
+\]
+For fixed $s$ this is the case of deficit one in the parameterized
+algorithm of Gan, Han and Hu~\cite{GHH}, which finds a factor or
+certifies its absence. For the same fixed factor order and sufficiently
+large $n$, Dai, Gan, Han and Hu~\cite{DGHH} describe an Ore-type
+construction that includes $\Theta(G)\le2r$. Cheng, Li, Sun and
+Wang~\cite[Theorem~1.5]{CLSW} give polynomial-time decision under this
+Ore bound for sufficiently large $n$ when $r\ge cn$ for fixed $c>0$,
+so $n/r\le1/c$. In \Thm{thm:main} we fix the clique bound and allow
+both $r$ and $n/r$ to grow. The construction works at every order
+with a polynomial exponent independent of both parameters.
 
 \section{Deterministic Constant-Gain Independent Sets under a Fixed Clique Bound}\label{sec:gain}
 
@@ -285,13 +297,16 @@ $D_2(L)=D(L)=2^{4L+2}$.
 \end{lemma}
 
 \begin{proof}
-An empty graph requires no search. We treat triangle-free graphs
-first, then use that procedure after reducing the number of triangles.
+As for $r$, reading an arbitrarily long binary encoding of $d$, if
+required, costs its length in addition. An empty graph requires no
+search. If $N>0$ and $d\ge LN$, any one vertex suffices. In the
+remaining cases $d<LN$. We treat triangle-free graphs first, then
+use that procedure after reducing the number of triangles.
 
 \paragraph{Triangle-free graphs.}
 Following the independent-set method of Ajtai, Koml\'os and
-Szemer\'edi~\cite{AKS} and Shearer~\cite{Shearer}, use the discrete
-Shearer recurrence
+Szemer\'edi~\cite{AKS} and Shearer~\cite{Shearer,ShearerII}, we use
+Shearer's discrete degree-sequence recurrence
 \[
  F_0=1,\qquad F_j=\frac{1+j(j-1)F_{j-1}}{j^2+1},\qquad
  G_j=F_{j-1}-F_j\quad(j\ge1).
@@ -408,13 +423,21 @@ For sampled counts $x,y,\tau$ of vertices, edges and triangles,
  \ge zN-\frac{z^2N\lambda}{8A_0}-z^3\eps N\lambda^2
  =\frac{13}{16}zN.
 \]
-Fix the decisions successively without decreasing the expectation.
-Each monomial has expectation the product of the current probabilities,
-including zero or one for decisions already made. Delete a vertex
-from each sampled triangle still present when scanned. The remaining
-order $N'$ is at least $13zN/16+y/(4A_0)$. At most
-$2y/(16A_0)\le N'/2$ vertices have remaining degree greater than
-$16A_0$. Discard them and apply the triangle-free procedure with
+For each vertex in turn choose the decision with larger conditional
+expectation, breaking ties arbitrarily. Each monomial has expectation
+equal to the product of the current probabilities, with fixed decisions
+represented by zero or one. If a vertex would complete a triangle with
+two chosen vertices, the conditional expectation for inclusion minus
+that for exclusion is at most
+\[
+ 1-\frac{2}{4A_0}-1<0
+\]
+from the two incident edges and that triangle alone. Thus the last
+vertex of any such triangle is rejected. The sample $U$ is already
+triangle-free, and the expectation never decreased, so
+$N'=|U|\ge13zN/16+y/(4A_0)$. At most $2y/(16A_0)\le N'/2$ vertices
+have degree greater than $16A_0$ in the sample. Discard them and
+apply the triangle-free procedure with
 degree bound $16A_0\ge D(128L)$. It supplies at least
 \[
  \frac{128L}{16A_0}\frac{N'}2
@@ -820,33 +843,28 @@ and their class sizes are allowed in the parent.
 \end{lemma}
 
 \begin{proof}
-Put $d=n-2r>0$. Now $s=2$, $g+t\le1$ and $f\ge1$.
-The original second order is $2b+d$ by subtraction, hence $d\le b$
-by its rounding bound. The new orders
+Since $|A\setminus T|=2(a-1)$, we have $s=2$ and
+$|A|=2(a-1)+(2-g)=2a-g$. Put $d=n-2r>0$. Then
+$p=a\ell-|A|=g+ad/r$. Substituting in $p+t\le\ell/2=1+d/(2r)$ gives
 \[
- 2(a-1)+1,\qquad 2b+d-1
+ g+t\le 1-\left(a-\tfrac12\right)d/r<1.
 \]
-therefore permit only sizes two and three. Keeping $M$ ensures the
-degree bounds. The first child is safe by its order and the second
-could be forbidden only when $d=1$.
+Thus $g=t=0$ by integrality and nonnegativity. Now $M=\varnothing$,
+$T\subseteq A$, $|A|=2a$ and $|B|=2b+d\le3b$ by rounding.
 
-If $g=1$ then $t=0$, and $\Delta(G[B])\le b-1$ since $p\ge1$.
-There is an independent pair in $B$ since $|B|\ge2b>b$, and this
-degree bound also precludes the second obstruction after its removal.
-If $g=0$, we need a crossing nonedge. Here $|B|=2b+d$.
-When $d=1$, exclude any vertex $y$ whose removal would leave an odd
-$K_{b,b}$ in $B$. Such a biclique would already be a component
-of $G[B]$ by the degree cap, so there is at most one such $y$.
-At least $2b$ vertices remain eligible.
+We seek a nonedge $xy$ with $x\in A$ and $y\in B$. Only for $d=1$
+could deleting $y$ leave an odd $K_{b,b}$ as the entire second child.
+Exclude any such $y$. The biclique would be a component of $G[B]$
+by the degree cap, so at most one vertex is excluded. If all the
+remaining $2b$ or more candidates saw all of $A$, we would have
+$2a,2b\le r$, hence $2a=2b=r$. Every vertex of $A$ would then
+have $r$ neighbors in $B$, contradicting the internal biclique.
 
-If $t=1$, the required vertex of $M$ has at most $b$ neighbors
-across, so it has an eligible nonneighbor. If $t=0$, then $|A|=2a$.
-If all pairs between $A$ and the eligible vertices were edges, we
-would have $2a\le r$ and $2b\le r$. Thus $a=b$ and there would be
-exactly $2b=r$ eligible vertices. An exclusion must have occurred,
-so those vertices induce $K_{b,b}$. Yet each already has $r$
-neighbors in $A$, a contradiction. Enumerating pairs and checking
-the induced graphs implements the replacement.
+Find such a nonedge by scanning pairs and take $T'=\{x,y\}$.
+By \eqref{eq:stop} the degree bounds $a-1,b$ hold even before its
+removal. The new orders $2(a-1)+1$ and $2b+d-1$ allow only class
+sizes two and three. Neither child can be the exceptional biclique,
+by order for the first and by the choice of $y$ for the second.
 \end{proof}
 
 \begin{proof}[Proof of \Thm{thm:main}]
@@ -1253,29 +1271,39 @@ selecting a different cut.
 The proof of \Thm{thm:main} uses PW, Theorem~1.8, at bounded
 palettes. The companion \alg{verify.py} uses a shorter construction
 for triangle-free inputs. We describe it in detail to specify which
-parts of the proof the finite tests exercise. The script's variable
-\alg{k} is the palette size $r$. In this section the parameters $r,s$
-always refer to the current call.
+parts of the proof the finite tests exercise. Here $r,s$ refer to the
+current call. The finite Python interface materializes all $r$ color
+classes (parameter \alg{k}) as an explicit list of sets, including
+empty sets. For $r\ge n$ this adds $O(r)$ output time and space.
+The word-RAM algorithm of \Thm{thm:main} returns a vertex-to-color
+map with unused colors represented implicitly.
 
 \subsection{Searches and recursive interfaces}
 
 The routine \alg{plateau} uses $rP$ and the integer offset $rp$.
-The routine \alg{cut} takes the better of greedy and potential-based
-independent sets at initialization. In a second pool it first accepts
-a successful greedy search. It tries both orders and tests alternative
-pairs when rerounding. The triangle-free solver \alg{triangle} can
-attempt this cut already at $r=8$, requiring both quotas to be at
-least four. Thus even a reduced first palette is at least three.
+Unless given a starting set, \alg{cut} seeds the search with the
+larger of the greedy set and the output of the independent-set
+routine, truncated as in \Sec{sec:cut}. It tries the two pool orders
+until one succeeds, accepting a greedy solution in the second pool
+whenever possible. Rerounding scans crossing nonedges.
+The routine \alg{audit\_cut} checks the parent degree cap, the vertex
+partition, the palette sizes and both children's degree and order
+bounds. It also checks the size and independence of any class set
+aside. The triangle-free solver \alg{triangle} can attempt a cut
+already at $r=8$, requiring both quotas to be at least four. Thus
+even a reduced first palette is at least three.
 The small-palette eligibility argument uses the nonrigidity proved
 below. At divisible orders \alg{divisible} handles exceptional
 components before attempting a cut. The weighted initialization in
 \alg{general\_plateau} uses \alg{ordinary} on the simple support and
 \alg{grouped\_seed} for the conditional expectations.
 
-For a fixed clique bound, \alg{independent\_bounded} tries powers of
-two $A_0\le N_0$ and retains its largest independent set. This includes
-the scale in \Sec{sec:gain} whenever necessary. Indeed if the initial
-$R<LN_0/d$, then $N_0\ge\lambda>d/L\ge A_0$. At each stage
+For $w=2$ the routine \alg{independent\_shearer} uses the discrete
+recurrence directly. For fixed $w\ge3$, \alg{independent\_bounded}
+tries powers of two $A_0\le N_0$ and retains its largest independent
+set. This includes the scale in \Sec{sec:gain} whenever necessary.
+Indeed, if initially $R<LN_0/d$, then $N_0\ge\lambda>d/L\ge A_0$.
+At each stage
 minimum-degree greedy realizes the permutation bound. In the sum of
 reciprocal closed degrees, deleting the closed neighborhood of a
 minimum-degree vertex of degree $j$ loses at most $(j+1)/(j+1)=1$,
@@ -1287,11 +1315,19 @@ logarithmic and for fixed $w$ their rational parameters have polynomial
 bit length.
 
 The routine \alg{join\_cut} tests graphs containing triangles with
-triangle-free children. Arbitrary bounded-clique leaves containing
-triangles require the general PW algorithm. The script omits its
-general triangle deletions and replay procedures. The routine
-\alg{ore\_peel} implements the sufficient test of \Thm{thm:ore} on
-triangle-free graphs. Failure to complete the class is inconclusive.
+triangle-free children. The edge insertion routine \alg{insert\_edges}
+allows an isolated padding clique of order less than the palette size.
+Arbitrary bounded-clique leaves containing triangles require the
+general PW algorithm. The script omits its general triangle deletions
+and replay procedures.
+
+On triangle-free inputs \alg{ore\_peel} forms $U$ and $Z$ as in
+\Thm{thm:ore}. For $u\le s$ and $|Z|\ge(r-1)(s-u)$ it first tries
+to select $s-u$ independent vertices in index order. If this falls
+short, \alg{ordinary} colors $G[Z]$ with $r-1$ colors and a largest
+class supplies the required vertices. For smaller $Z$ the routine
+tries minimum-degree greedy and then the discrete Shearer procedure
+if needed. Failure to complete the class is inconclusive.
 
 \subsection{Nonrigidity and compensation}
 
@@ -1949,13 +1985,16 @@ work.
 
 \subsection{What the finite checks establish}
 
-The full suite reports 107 named checks, \alg{NC-01} through
+The full suite contains 107 named checks, \alg{NC-01} through
 \alg{NC-107}. All arithmetic uses integers or exact rational numbers,
 with zero floating-point operations. In particular the survival tests
 multiply rational factors directly. The source check excludes floating
 literals, calls to \alg{float}, true division and assertions that
-optimization could suppress. The ranges below identify the tests
-by the numerical suffix of their names.
+optimization could suppress. It also excludes imports from
+\alg{multiprocessing}, \alg{subprocess}, \alg{concurrent} and
+\alg{threading}.
+The ranges below identify the tests by the numerical suffix of their
+names.
 
 \begin{center}
 \small
@@ -1972,20 +2011,22 @@ on bipartite examples and cycle blow-ups.\\
 singleton and batch gains.\\
 19--28 & Stopping degrees, reservations, pool sizes, completed cuts
 and traces of all three kinds of move.\\
-29--34 & Integer slack, rounded orders, a forced rerounding and
+29--34 & Integer slack, rounded orders, biclique rerounding and
 survival products for both selection orders.\\
 35--47 & Path shifts, holes, circuits, orientation, solo exits,
 damaged bicliques, matching deficiency and helper switches.\\
-48--53 & Compensation, three-color cycles, bottom-group inequalities
+48--53 & Exact near colorings, three-color cycles, bottom-group inequalities
 and edge-prefix repairs.\\
-54--68 & Exceptional components, transfers, regular examples,
-padding, nondivisible orders and saturated triangle-free inputs.\\
-69--78 & Dense Ore examples, removal of the high class, odd and even
-shores, cliques, rigidity and strict-bound controls.\\
+54--66 & Exceptional components, transfers, regular examples,
+padding and nondivisible orders.\\
+67--68 & Graphs maximal subject to the degree cap and triangle exclusion,
+and bipartite inputs with permuted edge scan order.\\
+69--78 & Dense Ore examples, class completion, odd and even shores,
+cliques, rigidity, near colorings and strict-bound controls.\\
 79--84 & \Prop{prop:integral}, a rigid remainder and assemblies
-using divisible and rounded recursive cuts.\\
-85--92 & Neighborhood restriction, both sampling procedures, trimming,
-rounding margins, cuts with triangles and placement comparisons.\\
+using recursive cuts at divisible and nondivisible orders.\\
+85--92 & Group trimming, triangle-free samples, block sampling,
+degree thresholds, rounding margins, cuts and placement comparisons.\\
 93--99 & Weighted extension, rollback, conditional expectations,
 enumeration of half palettes and final split certificates.\\
 100--103 & \Prop{prop:reservation}, including the unique reservation,
@@ -1996,15 +2037,45 @@ bound from the clique partition and an attaining coloring.\\
 \end{tabular}
 \end{center}
 
-The reported full run counted 805 constructions, 160 negative cases,
-278 recursive cuts at divisible orders and 112 rounded cuts.
-The separate exhaustive sweep covered all $13{,}349$ labeled
+Several checks prescribe the input to a particular step.
+In \alg{NC-31} a triangle-free graph on 19 vertices with $\Delta=r=9$
+has an initial pair $\{0,1\}$ whose removal leaves a $K_{3,3}$ on the
+first side. The test requires the replacement $\{0,14\}$ and checks
+colorings of both children, of orders seven and ten.
+In \alg{NC-71} take $r=7$ and the disjoint union of $K_{1,13}$ and
+six copies of $K_{1,6}$. Here $s=8$, $u=1$ and $|Z|=42$.
+With each center first, the greedy scan selects only six vertices
+of $Z$. The test checks that ordinary coloring supplies the required
+seven and that the completed coloring is equitable.
+
+In \alg{NC-85} complete tripartite blocks exercise neighborhood
+restriction. A matching of three edges requires three maximum-degree
+deletions to reach the target size three. In \alg{NC-86} the script
+checks that the conditional-expectation sample is triangle-free
+before degree trimming. On $K_{1,17}$ with the center first,
+$A_0=1$ and $z=1/5$, all vertices enter the sample and only the
+center exceeds $16A_0$. The test checks its removal and the return of
+all 17 leaves. For \alg{NC-88} the tested deletion degree is
+$\lceil2\lambda\rceil$.
+
+The full family tests comprise 806 positive and 160 negative cases.
+Across all families, including the children in \alg{NC-90} and
+\alg{NC-91}, there are 278 recursive cuts at divisible orders and
+112 at nondivisible orders. Of the latter, 19 have zero offset and
+93 have positive offset. Only a positive offset requires setting
+aside a class.
+The separate exhaustive sweep covers all $13{,}349$ labeled
 six-vertex graphs with $\Theta\le6$ at $r=3$, comparing independent
 placement with the obstruction test and complement pairing.
-There were 78 unrestricted splits, 17 instances for
+There are 78 unrestricted splits, 17 instances for
 \Prop{prop:reservation} and 12 for \Prop{prop:shared}. These counters
-overlap. The coloring checks inspect coverage, independence and class
-sizes. Exhaustive placement is used only as a small-instance oracle.
+overlap. The near-coloring tests check coverage, independence and
+the entire multiset of class sizes. For each unrestricted split,
+\alg{NC-99} checks the offset, the empty reservation at zero offset
+and both degree bounds on each reserved vertex. In \alg{NC-101}
+the eligible vertices are exactly the centers and are independent,
+so every maximal reservation consists of all the centers.
+Exhaustive placement is used only as a small-instance oracle.
 
 These checks exercise the algorithmic mechanisms, finite bounded-clique
 splits and the obstruction families. The sampling tests include
@@ -2061,10 +2132,20 @@ Y. Cheng, Z. Li, W. Sun and G. Wang,
 \emph{A step toward Chen--Lih--Wu conjecture}, preprint,
 \href{https://arxiv.org/abs/2511.03957}{arXiv:2511.03957}, 2025.
 
+\bibitem{DGHH}
+H. Dai, L. Gan, J. Han and J. Hu,
+\href{https://elainegan-2020.github.io/research.html}{\emph{Fixed-parameter algorithm of equitable $k$-colorings under Ore-type conditions}},
+research summary.
+
 \bibitem{DDMNS}
 E. Davies, A. Dhawan, A. Methuku, H. Nguyen and J. Seo,
 \emph{Fractional colorings of $K_r$-free graphs with local demands}, preprint,
 \href{https://arxiv.org/abs/2611.04297}{arXiv:2611.04297}, 2026.
+
+\bibitem{GHH}
+L. Gan, J. Han and J. Hu,
+\href{https://doi.org/10.1137/25M1777670}{\emph{A parameterized algorithm for $K_r$-factors in graphs of high minimum degree}},
+SIAM J. Discrete Math. \textbf{40} (2026), no.~4, 1667--1698.
 
 \bibitem{HS}
 A. Hajnal and E. Szemer\'edi,
@@ -2112,6 +2193,11 @@ preprint, 2026, \doi{10.5281/zenodo.25140776}.
 J.~B. Shearer,
 \href{https://doi.org/10.1016/0012-365X(83)90273-X}{\emph{A note on the independence number of triangle-free graphs}},
 Discrete Math. \textbf{46} (1983), no.~1, 83--87.
+
+\bibitem{ShearerII}
+J.~B. Shearer,
+\href{https://doi.org/10.1016/0095-8956(91)90080-4}{\emph{A note on the independence number of triangle-free graphs, II}},
+J. Combin. Theory Ser.~B \textbf{53} (1991), no.~2, 300--307.
 
 \bibitem{WPj}
 P. Wu and Q. Peng,
