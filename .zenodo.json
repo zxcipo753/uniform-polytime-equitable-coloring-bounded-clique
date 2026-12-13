@@ -1,0 +1,29 @@
+{
+  "title": "Uniform Polynomial-Time Equitable Coloring for Bounded-Clique Graphs at Exact Maximum-Degree and Ore Thresholds",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-13",
+  "version": "1.0.0",
+  "creators": [
+    {
+      "name": "Wu, Peiwei",
+      "orcid": "0009-0008-3096-1669"
+    },
+    {
+      "name": "Peng, Qian",
+      "orcid": "0009-0009-2486-2485"
+    }
+  ],
+  "description": "For every fixed clique bound w >= 2, we give a deterministic algorithm running in uniform O_w((1+n)^{c_w}) word operations (with exponent c_w independent of both the input palette size r >= 3 and the mean class size n/r) that either constructs an equitable r-coloring or certifies nonexistence for all finite simple graphs with omega(G) <= w and Delta(G) <= r, including all triangle-free graphs (w = 2). The algorithm couples a movable-quota integer potential cut with at most one shared color class, an exact exceptional-child rerounding lemma, a recursion tree of at most 2r - 1 nodes, and a fixed-palette base solver. Under the Ore-type degree bound Theta(G) <= 2r and omega(G) <= w, peeling a prescribed independent class extends the uniform polynomial-time construction to graphs with arbitrarily large maximum-degree excess Delta(G) - r. Without a fixed clique bound, we establish a uniform polynomial-time balanced split for all r >= 7, n > 2r, Delta(G) <= r, K_{r+1}-free graphs (even at tight independence number alpha(G) = n/r), and construct three sharp structural obstruction families ruling out naive unbounded-clique local-maximum cuts, including strict local maxima forcing at least r/4 shared color classes for every r = 4p (p >= 2).",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": [
+    "equitable coloring",
+    "Chen-Lih-Wu conjecture",
+    "Ore-type degree bound",
+    "bounded clique number",
+    "uniform polynomial-time algorithm",
+    "graph coloring"
+  ]
+}

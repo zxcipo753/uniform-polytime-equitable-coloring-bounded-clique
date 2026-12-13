@@ -1,0 +1,2129 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem,booktabs,microtype}
+\usepackage{array,xcolor}
+\definecolor{ink}{RGB}{28,57,84}
+\definecolor{citegreen}{RGB}{9,89,80}
+\usepackage[colorlinks,linkcolor=ink,citecolor=citegreen,urlcolor=ink,
+  bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={Uniform Polynomial-Time Equitable Coloring for Bounded-Clique Graphs at Exact Maximum-Degree and Ore Thresholds},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfkeywords={equitable coloring, maximum degree, Ore degree, clique number, polynomial time}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Thm}[1]{Theorem~\ref{#1}}
+\newcommand{\Lem}[1]{Lemma~\ref{#1}}
+\newcommand{\Prop}[1]{Proposition~\ref{#1}}
+\newcommand{\Sec}[1]{Section~\ref{#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\eps}{\epsilon}
+\newcommand{\alg}[1]{\texttt{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{leftmargin=*,itemsep=.22em,parsep=0pt,topsep=.4em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\clubpenalty=9500
+\widowpenalty=9500
+\allowdisplaybreaks[1]
+
+\title{Uniform Polynomial-Time Equitable Coloring for Bounded-Clique Graphs at Exact Maximum-Degree and Ore Thresholds}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{qianpeng@student.unimelb.edu.au}.}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For each fixed $w\ge2$ we give a deterministic polynomial-time algorithm
+that constructs an equitable $r$-coloring or certifies nonexistence when
+$\omega(G)\le w$ and $\Delta(G)\le r$. The exponent is independent of
+both the input palette size $r\ge3$ and the mean class size $n/r$.
+We choose a cut and its two palette sizes together. Before either
+recursive call we complete at most one common class and settle both
+rounding decisions. The resulting tree has at most $2r-1$ nodes above
+and including the base calls. Removing one prescribed independent class
+also gives a construction at Ore degree $2r$ under a size condition,
+allowing unbounded excess of the maximum degree over $r$. Without a
+fixed clique bound we obtain a polynomial-time split with degree and
+order guarantees. We exhibit strict local maxima at which exactly
+$r/4$ shared classes are necessary and sufficient.
+\end{abstract}
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+An \emph{equitable $r$-coloring} of a finite simple graph $G$ partitions
+its $n$ vertices into $r$ independent sets of sizes $\lfloor n/r\rfloor$
+and $\lceil n/r\rceil$, allowing empty sets. We call the sets classes
+and their labels colors. Write
+\[
+ \ell=n/r,\qquad s=\lfloor\ell\rfloor,\qquad
+ \Theta(G)=\max_{xy\in E(G)}\bigl(d_G(x)+d_G(y)\bigr),
+\]
+with $\Theta(G)=0$ for an edgeless graph. At $n=rs$ we call an equitable
+coloring \emph{equal}. A \emph{near} coloring at this order is proper
+with one short class of size $s-1$, one long class of size $s+1$ and
+all other classes full, of size $s$. We write $N[S]$ for $S$ together
+with its neighbors, $d_S(x)$ for the number of neighbors of $x$ in $S$,
+and $G-S$ for the graph induced outside $S$.
+
+Hajnal and Szemer\'edi~\cite{HS} proved that $\Delta(G)<r$ suffices for
+equitable coloring. Kierstead, Kostochka, Mydlarz and
+Szemer\'edi~\cite{KKMS} gave an $O(rn^2)$ algorithm in this range.
+Kierstead and Kostochka~\cite{KKore} proved the stronger sufficient
+condition $\Theta(G)<2r$. At equality even a connected graph can fail
+to have a coloring. For $r\ge3$ the Chen--Lih--Wu
+conjecture~\cite{CLW}, proved by Peng and Wu~\cite{PWclw}, identifies
+the connected exceptions under $\Delta(G)\le r$ as $K_{r+1}$ and,
+for odd $r$, $K_{r,r}$. The Ore-type conjecture of Kierstead and
+Kostochka~\cite{KKore}, proved by Wu and Peng~\cite{WPore}, replaces
+the latter exception by $K_{j,2r-j}$ with both shores odd.
+
+The construction problem persists even when the decision is easy.
+Peng and Wu~\cite{PWfast}, henceforth PW, construct a coloring in
+$O(rn^2)$ time under the strict Ore bound (Theorem~1.1). At equality
+they can decide existence in linear time and, given an equal coloring,
+test rigidity or produce a near coloring in quadratic time. Their
+maximum-degree construction has a polynomial bound for each fixed
+palette. In that construction an edge insertion can require a new
+coloring on a smaller palette. Successive insertions can request
+colorings on overlapping sets. A bound on the number of repairs at
+one insertion leaves a factor depending on the order at each recursive
+level.
+
+We separate the recursive calls by choosing their vertex sets first.
+PW's strict Ore construction suggests splitting the palette by a cut.
+At equality a cut with the right internal degrees can have the wrong
+orders for its two palettes. We let the palette split move with the cut. When
+one side falls short of its target order, we reserve a set of vertices
+of maximum allowed internal degree there for one class. We complete
+that class before asking for either coloring. The fixed clique bound
+supplies independent sets in the pools that survive this reservation.
+
+\begin{theorem}[Uniform polynomial-time equitable coloring for bounded clique number]\label{thm:main}
+For every fixed integer $w\ge2$ there is a deterministic algorithm on
+all graphs $G$ with $\omega(G)\le w$ and all input integers $r\ge3$
+with $\Delta(G)\le r$. It returns an equitable $r$-coloring or a
+verifiable certificate of nonexistence in $O_w((1+n)^{c_w})$ word
+operations, where $c_w$ is independent of $r$ and $n/r$.
+On all triangle-free graphs one may take the absolute constants
+\[
+ D(L)=2^{4L+2},\qquad Q=D(2^{150}),\qquad K=D(8Q),\qquad c_2=2K+100.
+\]
+\end{theorem}
+
+\begin{theorem}[Uniform polynomial-time Ore-degree extension]\label{thm:ore}
+Fix $w\ge2$. Suppose $\omega(G)\le w$, $\Theta(G)\le2r$,
+$r\ge\max\{w+2,7\}$ and $n=rs$ with $s\ge3$. Let $H_+$ be the set
+of vertices of degree greater than $r$ and $J$ a greedy maximal
+independent set among the vertices of degree $r$. Put
+\[
+ U=H_+\cup J,\qquad u=|U|,\qquad Z=V(G)\setminus N[U].
+\]
+An equal $r$-coloring can be constructed deterministically in
+$O_w((1+n)^{c_w})$ word operations if
+\[
+ u\le s\quad\text{and}\quad
+ \bigl(u=s\ \text{or}\ |Z|\ge(r-1)(s-u)\bigr).
+\]
+More generally, it suffices to find $s-u$ independent vertices in $Z$
+within this bound. For all sufficiently large $r$ depending only on
+$w$, the condition $u\le s/3$ alone suffices. The hypotheses include
+connected dense graphs with arbitrarily large $\Delta(G)-r$.
+\end{theorem}
+
+\begin{theorem}[Clique-unrestricted uniform balanced split]\label{thm:split}
+Let $r\ge7$, $n>2r$ and $\Delta(G)\le r$, and suppose $G$ contains
+no $K_{r+1}$. A deterministic algorithm with an absolute polynomial
+exponent finds a partition $(A,B)$, positive integers $a+b=r$ and an
+independent set $M\subseteq A$ such that
+\begin{align*}
+ &\min\{a(a+1),b(b+1)\}>r/16,\\
+ &|A|=a\ell-p,\qquad |B|=b\ell+p,\qquad
+       p\ge0,\qquad p+|M|\le\ell/2,\\
+ &\Delta(G[A])\le a,\qquad \Delta(G[B])\le b.
+\end{align*}
+If $p=0$ then $M=\varnothing$. If $p>0$ then
+$\Delta(G[A\setminus M])\le a-1$, and if $p\ge1$ then
+$\Delta(G[B])\le b-1$. Every $x\in M$ satisfies $d_A(x)\le a$ and
+$d_B(x)\le b$. This includes graphs with $\alpha(G)=n/r$.
+\end{theorem}
+
+A class is \emph{shared} at a cut if it meets both sides.
+The following examples concern the stopping rule for the potential
+$P$ of \Sec{sec:cut}, applied directly to $G$.
+
+\begin{theorem}[Sharp structural obstructions at unrestricted clique number]\label{thm:barriers}
+Each of the following occurs in a connected graph with an equal
+$r$-coloring, $\Delta(G)=r$ and $\Theta(G)=2r$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For $r=2q$ with $q\ge3$ odd, an $r$-regular graph has an integral
+stop at $p=0$ with quotas $(q,q)$, all scores nonpositive and
+$P=4q^2-q(q+1)=\Theta(r^2)$. Both children contain $K_{q+1}$.
+\item For $r=2a$, $a\ge4$, $s=4a$, a stop at $p=1$ has two
+$K_{a+1}$-free sides of quota $a$. The maximal reservation $M$ is unique.
+No independent class extending it meets the residual demand in $A$.
+\item For every $r=4p$, $p\ge2$, put $a=2p$ and $s=2p+4$.
+At a stop with quotas $(a,a)$, both internal maximum degrees are
+at most $a-1$, $M$ is empty and every single-vertex move strictly
+decreases $P$. The minimum number of shared classes over all equal
+$r$-colorings is exactly $p=r/4$.
+\end{enumerate}
+\end{theorem}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabular}{@{}L{.34\linewidth}L{.47\linewidth}l@{}}
+\toprule
+Regime & Guarantee & Theorem\\
+\midrule
+$\Delta\le r$, fixed $\omega\le w$ & Construction or certificate at every order & \ref{thm:main}\\
+$\Theta\le2r$, fixed $\omega\le w$ & Construction under the stated class removal conditions & \ref{thm:ore}\\
+$\Delta\le r$, no $K_{r+1}$, $r\ge7$, $n>2r$ & Degree and size control before recursion & \ref{thm:split}\\
+Unbounded clique number & Limits on completing a prescribed cut & \ref{thm:barriers}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Model.}
+We use a word RAM with $O(\log(n+2))$-bit words for indexed vertices,
+edge lists, colors and polynomially bounded counters. We charge for
+all words of longer integers. Ties are resolved in index order unless
+specified otherwise. The empty graph is immediate. For a promised
+$r\ge n$ use distinct colors and represent unused colors implicitly.
+Reading an arbitrarily long binary encoding of $r$, if required, costs
+its length in addition. The large constants in \Thm{thm:main} serve to
+bound the exponent.
+
+\paragraph{Inputs from previous work.}
+We record the precise results used, with numbering in PW~\cite{PWfast}.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item The main theorem of Wu and Peng~\cite{WPore} supplies existence
+for ordinary components under $\Theta\le2r$, where ordinary means
+neither $K_{r+1}$ nor an odd-shore $K_{j,2r-j}$. For $\Delta\le r$
+the connected theorem of~\cite{PWclw} suffices.
+\item PW, Theorem~1.5, decides existence under $\Theta\le2r$ in
+$O(n+|E(G)|)$ time. PW, Lemmas~6.1--6.3 and Proposition~6.4, give
+the saturation, recognition and transfer arguments. PW, Theorem~1.6,
+takes an equal coloring under the same bound and in $O(n^2)$ time
+certifies rigidity or constructs a near coloring.
+\item PW, Theorem~1.8, constructs a coloring or decides negatively
+under $\Delta\le r$, for $3\le r<n$, in
+\[
+ O\bigl((2n)^{18}(1+4n^2)^{r-3}\bigr)
+\]
+word operations. This is our bounded-palette algorithm.
+\item PW, Lemmas~8.1, 8.4 and 8.5, supply the complement augmentation,
+circuit and hole procedures. We give their arguments below. In
+\Sec{sec:checks} we also detail the triangle-free specialization of
+PW, Lemmas~7.1, 7.5--7.6, 8.7--8.8, Proposition~8.9 and
+Lemmas~9.1--9.4, and the boundary argument of PW, Section~9.5.
+\end{enumerate}
+
+\paragraph{Certificates and the only large-palette exception.}
+An $r$-colorable graph of order divisible by $r$ is \emph{rigid} if every
+proper $r$-coloring is equal. The empty graph is rigid. Under
+$\Delta\le r$, a copy of $K_{r+1}$ or $K_{r,r}$ is a component by
+saturation. In the absence of $K_{r+1}$, Brooks' theorem~\cite{Brooks}
+gives proper $r$-colorability, and the decision test rejects
+exactly when there is just one odd $K_{r,r}$ component
+($r$ odd) and the remainder has order divisible by $r$ and is rigid.
+Indeed an equal restriction to the remainder would force pairs on the
+two odd shores. Conversely, ordinary components can be combined by
+assigning their larger classes to the smallest current totals, preserving
+a spread of at most one. Each odd biclique can contribute a singleton,
+a triple on the opposite shore and pairs on both shores. Relative to
+two of each color this transfers a unit between any two distinct colors.
+Two transfers cancel and three can form a cycle. A single transfer
+interchanges a larger and smaller total on a nonequal equitable
+remainder, or cancels the deviation of a near coloring on a nonrigid
+divisible remainder by PW, Theorem~1.6.
+
+A certificate lists the clique, or the shores and a partition of the
+remainder into induced basic graphs, with edges between parts allowed.
+The rigidity theorem of Kierstead and Kostochka~\cite[Theorem~4]{KKrig}
+and PW's recognition procedure give such a partition. The parts are
+$K_r$'s or, for $3\le r\le5$, nonclique templates on at most twelve
+vertices. One may check a small part directly by enumerating all its
+proper colorings and checking equality. Each part thus forces its own
+equal contribution. For $r>\max\{w,5\}$ and $\omega(G)\le w$ no
+nonempty part is possible. Consequently the only negative graph in
+this range under $\Delta\le r$ is a single odd $K_{r,r}$.
+We use this conclusion at the palette of each child.
+
+\paragraph{Overlap with other regimes.}
+The equitable Johansson construction of Wu and Peng~\cite[Theorem~1]{WPj}
+already applies to triangle-free graphs under the bounds
+$r>2\cdot10^7\Delta/\log\Delta$ and
+$n>2\Delta+3\lceil n/r\rceil-6$ in its large-degree range.
+Their $K_t$-free result~\cite[Corollary~12.2(ii)]{WPj} includes the
+restrictions $3\Delta\le n<r^{1+1/(20t)}$ for the chosen degree bound.
+The local Reed midpoint construction~\cite{PWreed} assumes sufficiently
+large order. Cheng, Li, Sun and Wang~\cite{CLSW} treat the dense
+range $r\ge cn$ for fixed $c>0$ and sufficiently large $n$, including
+polynomial-time decision. Our interest is the simultaneous uniformity
+in $r$ and $n/r$ at every order for each fixed clique bound, including
+graphs with triangles. We make no priority claim for the triangle-free
+case.
+
+\section{Deterministic Constant-Gain Independent Sets under a Fixed Clique Bound}\label{sec:gain}
+
+The cut needs only a constant multiple of the elementary independent-set
+bound, but the multiple must be available on every induced subgraph.
+We give explicit thresholds to make the dependence of the algorithm
+on the clique bound transparent.
+
+\begin{lemma}\label{lem:gain}
+Fix integers $w\ge2$ and $L\ge1$. There is a threshold $D_w(L)$
+such that, in any graph of order $N$ with $\omega\le w$ and
+$\Delta\le d$ for an integer $d\ge D_w(L)$, one can find an independent set of
+size at least $LN/d$ in deterministic polynomial time. One can take
+$D_2(L)=D(L)=2^{4L+2}$.
+\end{lemma}
+
+\begin{proof}
+An empty graph requires no search. We treat triangle-free graphs
+first, then use that procedure after reducing the number of triangles.
+
+\paragraph{Triangle-free graphs.}
+Following the independent-set method of Ajtai, Koml\'os and
+Szemer\'edi~\cite{AKS} and Shearer~\cite{Shearer}, use the discrete
+Shearer recurrence
+\[
+ F_0=1,\qquad F_j=\frac{1+j(j-1)F_{j-1}}{j^2+1},\qquad
+ G_j=F_{j-1}-F_j\quad(j\ge1).
+\]
+Inductively $F_j\ge1/(j+1)$, since $F_{j-1}\ge1/j$ gives
+$F_j\ge j/(j^2+1)\ge1/(j+1)$. Hence
+\[
+ G_j=\frac{(j+1)F_{j-1}-1}{j^2+1}>0,\qquad
+ jF_j-(j-1)F_{j-1}
+ =\frac{j-(j-1)F_{j-1}}{j^2+1}\ge\frac1{2j}.
+\]
+For the last step use equality at $j=1$ and $F_{j-1}\le F_1=1/2$
+otherwise, so the numerator is at least $(j+1)/2$.
+In particular $jF_j\ge H_j/2$ for $H_j=\sum_{i=1}^j1/i$.
+
+We also need $G_j\ge G_{j+1}$. Multiplying their difference by
+$(j^2+1)((j+1)^2+1)$ gives
+\[
+ (2j^2+6j+2)F_{j-1}-(3j+3).
+\]
+For $F_{j-1}=u/v$ the exact comparisons are
+\[
+\begin{array}{c|rrrrrrr}
+ j&1&2&3&4&5&6&7\\ \hline
+ u&1&1&2&17&127&593&2000\\
+ v&1&2&5&50&425&2210&8177\\
+ (2j^2+6j+2)u-(3j+3)v&4&4&16&236&2764&18820&87752
+\end{array}
+\]
+The next term satisfies $7F_7=645239/408850>3/2$, since
+$1290478>1226550$. For $j\ge8$, use
+$(j-1)F_{j-1}\ge7F_7$ and $2j^2+6j+2>2(j^2-1)$ to get a positive
+difference.
+
+In the current induced graph of order $N'$ let $d_x$ denote its degrees
+and use the potential $\sum_x F_{d_x}$. Try deleting $N[v]$ for each
+vertex $v$. A surviving vertex of degree $j$ losing $u$ incidences
+gains $\sum_{i=j-u+1}^jG_i\ge uG_j$. Over all trials a fixed vertex $x$
+is deleted $d_x+1$ times. For each $y\sim x$ it survives and loses
+$xy$ precisely for centers in $N(y)\setminus\{x\}$, by triangle-freeness.
+Thus the total loss in all trials is at most
+\begin{align*}
+ &\sum_x\left((d_x+1)F_{d_x}
+        -G_{d_x}\sum_{y\sim x}(d_y-1)\right)\\
+ &\qquad\le \sum_x\bigl((d_x+1)F_{d_x}
+         -d_x(d_x-1)G_{d_x}\bigr)=N'.
+\end{align*}
+The subtractions are zero for isolates. On an edge of end degrees
+$i,j$, the first subtracted sum exceeds the second by
+$(G_i-G_j)(j-i)\ge0$. The last equality follows by expanding the
+recurrence. Choose a trial of loss at most one, record its center and
+repeat on the survivors. The centers are independent. Telescoping to
+zero potential gives at least $NF_d$ centers. The terms of $H_d$ in
+each complete interval $(2^{i-1},2^i]$ sum to at least $1/2$, so
+\[
+ dF_d\ge H_d/2\ge\tfrac12+\tfrac14\lfloor\log_2 d\rfloor\ge L
+ \qquad(d\ge D(L)).
+\]
+Only values up to the actual maximum degree $\Delta$ are needed.
+The product $\prod_{j=1}^{\Delta}(j^2+1)$ is a common denominator
+by induction. It has $O(N\log(N+2))$ bits, and a trial loss can be
+compared with one by summing integer differences and comparing with
+this product.
+
+\paragraph{The constants for $w\ge3$.}
+We give a partition and sampling argument in the spirit of
+Ajtai, Erd\H{o}s, Koml\'os and Szemer\'edi~\cite{AEKS} and
+Halld\'orsson and Radhakrishnan~\cite[Section~3]{HR}.
+The stronger constructive fractional bounds of Davies, Dhawan,
+Methuku, Nguyen and Seo~\cite[Corollary~1.10]{DDMNS} also give a
+constant gain by averaging the sizes in their list.
+Set
+\begin{align*}
+ A_0&=D(128L), & \eps&=(16A_0^2)^{-1}, &
+ \eta&=\eps^2/8, & \gamma&=\eta/1000,\\
+ \pi&=\gamma^{w+3}, & \Lambda&=4/(\pi\gamma\eps), &
+ T_0&=\lceil4L/\eta\rceil.
+\end{align*}
+Take
+\[
+ D_w(L)=\left\lceil 4L^2\Lambda(2/\pi)^{T_0}\right\rceil .
+\]
+Write $N_0$ for the initial order. At a nonempty induced graph with
+order $N$ and $e$ edges put
+\[
+ \lambda=1+2e/N,\qquad R=N/\lambda=N^2/(N+2e).
+\]
+Initially $R\ge N_0/(d+1)\ge N_0/(2d)$.
+Stop if $R\ge LN_0/d$. The set of vertices preceding all their
+neighbors in a uniform permutation is independent and has expected size
+$\sum_x(1+d_x)^{-1}\ge N^2/(N+2e)$ by Cauchy--Schwarz.
+Fix the permutation one position at a time, maximizing conditional
+expectation. For each closed neighborhood the event is decided by its
+first fixed member, or retains its original probability when no member
+is fixed. The average over the possible next positions equals the
+current expectation, so the final size is at least $R$.
+
+If some degree $h$ is at least $2\lambda$, delete that vertex and
+restart. Since $h\ge2+4h/N$ we have $N>4$. The denominator $N+2e$
+drops by $1+2h\ge4\lambda$. With $x=1/N$ this gives
+\begin{equation}\label{eq:trim}
+ \frac{R_{\rm new}}{R}\ge\frac{(1-x)^2}{1-4x}\ge\frac1{1-x},
+\end{equation}
+where $(1-x)^3\ge1-4x$. Henceforth all degrees are below $2\lambda$.
+We use $\lambda\ge\Lambda$ in the next two steps and verify this
+invariant at the end.
+
+\paragraph{Few triangles.}
+If there are at most $\eps N\lambda^2$ triangles, sample each vertex
+independently with probability $z=A_0/\lambda\le1$.
+For sampled counts $x,y,\tau$ of vertices, edges and triangles,
+\[
+ \E\bigl[x-y/(4A_0)-\tau\bigr]
+ \ge zN-\frac{z^2N\lambda}{8A_0}-z^3\eps N\lambda^2
+ =\frac{13}{16}zN.
+\]
+Fix the decisions successively without decreasing the expectation.
+Each monomial has expectation the product of the current probabilities,
+including zero or one for decisions already made. Delete a vertex
+from each sampled triangle still present when scanned. The remaining
+order $N'$ is at least $13zN/16+y/(4A_0)$. At most
+$2y/(16A_0)\le N'/2$ vertices have remaining degree greater than
+$16A_0$. Discard them and apply the triangle-free procedure with
+degree bound $16A_0\ge D(128L)$. It supplies at least
+\[
+ \frac{128L}{16A_0}\frac{N'}2
+ =\frac{4LN'}{A_0}\ge\frac{13}4 LR\ge2LR\ge LN_0/d
+\]
+vertices, since the preceding steps never decreased $R$.
+
+\paragraph{Many triangles.}
+Keep $\lambda$ fixed during this step. Repeatedly remove as a block
+an open neighborhood in the remaining graph spanning at least
+$\eps\lambda^2$ edges. When this is impossible the remaining triangle
+count is at most $\eps N\lambda^2/3$, since the neighborhood counts
+count each triangle three times. A block has size $t<2\lambda$ and
+each vertex belongs to fewer than $2\lambda^2$ triangles. We removed
+more than $2\eps N\lambda^2/3$ triangles at a cost of fewer than
+$4\lambda^3$ per block. There are therefore at least
+$\eps N/(6\lambda)$ blocks. They contain at least
+$\eps^2N\lambda/6\ge\eta N\lambda$ internal edges in total. Also
+$t^2/2\ge\eps\lambda^2$ implies $t\ge\eps\lambda$.
+
+In each block form disjoint groups of size $m=\lfloor\pi t\rfloor$
+with at most $\gamma m^2$ edges per group until fewer than $\gamma t$
+vertices remain. Indeed $\pi t\ge4/\gamma$, so
+$m\ge(1-\gamma)\pi t\ge2$. Starting with at least $\gamma t$ unused
+vertices, if a vertex sees more than a $\gamma$ fraction of the
+current set, restrict the set to those neighbors. The chosen vertices
+form a clique complete to the remaining set. The set stays nonempty
+and the clique bound permits at most $w$ restrictions. At termination
+the size $h$ is at least $\gamma^{w+1}t\ge m$, and the edge density
+among pairs is at most $\gamma h/(h-1)\le2\gamma$. Trim to $m$ by
+deleting vertices of maximum degree. On $h>m$ vertices with $e'$
+edges this leaves at most $e'(h-2)/h$ edges, so pair density does
+not increase. The resulting group has at most
+$2\gamma\binom m2\le\gamma m^2$ edges. Remove just this group from
+the unused vertices before starting the next search.
+
+Choose one group uniformly in each block, independently across blocks,
+and select vertices outside the blocks independently with probability
+$\pi$. Uncovered vertices inside blocks are never selected. For the
+order $x$ and edge count $y$ of the selection we claim
+\begin{equation}\label{eq:sample}
+ (1-\gamma)\pi N\le\E x\le2\pi N,\qquad
+ \E(x+2y)\le(1-\eta)\pi^2N\lambda .
+\end{equation}
+The first inequalities follow by summing $m$ over blocks and the
+outside marginals. A covered vertex has probability at most
+$m/((1-\gamma)t)\le\pi/(1-\gamma)$. For edges outside individual
+blocks the endpoints are independent, and
+$(1-\gamma)^{-2}\le1+4\gamma$ since
+$(1+4\gamma)(1-\gamma)^2-1=\gamma(2-7\gamma+4\gamma^2)\ge0$.
+Their contribution to $2\E y$ is at most
+$(1+4\gamma)(1-2\eta)\pi^2N\lambda$ by the internal edge count.
+The within-block contribution is at most
+$2\gamma\pi^2\sum t^2\le4\gamma\pi^2N\lambda$.
+Also $2\pi N\le\gamma\pi^2N\lambda$ from the lower bound on $\lambda$.
+Now $(1+4\gamma)(1-2\eta)+5\gamma\le1-2\eta+9\gamma<1-\eta$,
+giving \eqref{eq:sample}.
+
+The quantity
+\[
+ 2\pi Nx-\pi^2N^2-(1+\eta/2)R(x+2y)
+\]
+has positive expectation, since after dividing by $\pi^2N^2$ the
+lower bound is $1-2\gamma-(1+\eta/2)(1-\eta)>0$.
+Fix the group choices and then the outside decisions by conditional
+expectations. For one block the joint probabilities follow by
+enumerating its groups, and between blocks they multiply. The
+resulting positive value forces $x>\pi N/2$. Since
+$x^2\ge2\pi Nx-\pi^2N^2$, the new induced graph satisfies
+\[
+ R_{\rm new}=x^2/(x+2y)>(1+\eta/2)R.
+\]
+Restart there. This also forces $x<N$, since retaining the entire
+graph would leave $R$ unchanged.
+
+\paragraph{Invariant and cost.}
+At any stage below target, growth from the initial $R$ is less than
+$2L$. There have been at most $T_0$ block steps, since
+$(1+\eta/2)^{T_0}\ge1+T_0\eta/2\ge1+2L$. By \eqref{eq:trim} the
+product of the order retention ratios at single deletions is at least
+$1/(2L)$. Consequently
+\[
+ N\ge\frac{N_0}{2L}(\pi/2)^{T_0},\qquad
+ \lambda=\frac{N}{R}\ge\frac{d}{2L^2}(\pi/2)^{T_0}\ge\Lambda .
+\]
+This argument uses only completed steps, proving the invariant by
+induction. Each restart decreases the order. All neighborhoods, triples,
+groups and conditional choices can be enumerated in polynomial time.
+For fixed $w,L$ each individual probability or coefficient has
+$O_{w,L}(\log(N_0+2))$ bits, being a fixed rational or obtained by
+a bounded number of operations on counts and such rationals. At each
+trial we can recompute from the current graph, summing at most
+$O(N_0^3)$ monomials of bounded degree over the product of their
+denominators. Its bit length and that of the numerator are
+$O_{w,L}(N_0^3\log(N_0+2))$. No rational expression from earlier
+stages needs to be expanded. This proves the polynomial word bound.
+\end{proof}
+
+For the rest of the construction fix integers
+\begin{equation}\label{eq:thresholds}
+ Q\ge\max\{64,w+3,D_w(2^{150})\},\qquad
+ K\ge\max\{4Q,320,D_w(8Q)\}.
+\end{equation}
+For $w=2$ the choices in \Thm{thm:main} satisfy these inequalities.
+
+\section{Movable-Quota Potential Cuts}\label{sec:cut}
+
+We first settle small orders, where classes are singletons or pairs.
+For larger orders we avoid padding the whole graph by a clique, which
+could destroy the clique bound. Instead the cut uses the true mean
+$\ell$ throughout.
+
+\subsection{Orders at most twice the palette}
+
+Assume the decision test is positive. If $n\le r$ use distinct colors.
+For $r<n<2r$ adjoin a disjoint clique of order $2r-n<r$.
+The padded graph has maximum degree at most $r$ and no forbidden
+clique or odd $K_{r,r}$. The latter would use the entire padded graph,
+which is disconnected. At $n=2r$ the same exclusions follow directly
+from the positive decision. A perfect matching in the complement
+gives the required pairs. Each pair loses at most one vertex when we
+remove the padding.
+
+Here is the augmentation argument of PW, Lemma~8.1. In the complement
+$J$ of the graph of order $2r$, any nonadjacent $x,y$ have
+$d_J(x)+d_J(y)\ge2r-2$, by subtracting the original degree sum from
+$2(2r-1)$. Grow a matching $\mathcal M$, using any edge between free
+vertices first. If two free vertices $x,y$ remain and there is no such
+edge, try all alternating augmentations of length three between them.
+On failure every matched pair receives at most two incidences from
+$x,y$ together, since three would hit distinct ends from $x$ and $y$.
+Thus
+\[
+ 2r-2\le d_J(x)+d_J(y)\le2|\mathcal M|\le2r-2.
+\]
+Only $x,y$ are free, with exactly two incidences to each pair.
+
+Partition the matched vertices into $A_1,B_1,C_1,D_1$ according as
+they see only $x$, only $y$, both or neither in $J$. A pair must lie
+within $A_1$, within $B_1$, or join $C_1$ to $D_1$, by failure at
+length three. An edge $uv$ from $A_1\cup D_1$ to $B_1\cup D_1$ would
+join different pairs and give the augmentation $x,u',u,v,v',y$, where
+primes denote mates. If no such edge exists and $z\in D_1$, then
+$d_J(z)\le|C_1|$. Applying the degree sum bound to $xz$ gives
+\[
+ |A_1|+2|C_1|\ge2r-2=|A_1|+|B_1|+2|C_1|.
+\]
+Hence $B_1$ is empty and by symmetry so is $A_1$. Now $D_1\cup\{x,y\}$
+is independent of size $r+1$ in $J$, impossible. If $D_1$ is empty
+then $C_1$ is empty too. The odd sets $A_1\cup\{x\}$ and
+$B_1\cup\{y\}$ have no edges between them in $J$. In the original
+graph the degree cap forces both orders to be $r$ and leaves no
+internal edges, again impossible. Thus the $r$ augmentations each
+take at most $O(r^2)$ time by scanning pairs.
+
+\subsection{A seed with both quotas large}
+
+Suppose $n>2r$ and $r\ge K$. Put $\lfloor n/4\rfloor$ vertices on
+one shore and the rest on the other. In index order add each missing
+crossing edge whose ends both have degree less than $r$. Degrees only
+increase, so one scan suffices. Call the resulting simple supergraph
+$H$. Either the smaller shore is saturated, or a nonsaturated vertex
+there is adjacent to every nonsaturated vertex opposite it. In the
+second case at least $n-\lfloor n/4\rfloor-r>n/4$ vertices of the
+larger shore are saturated. Since $\lfloor n/4\rfloor\ge n/8$ here,
+one shore contains at least $n/8$ vertices of degree $r$.
+
+No edge was added within a shore. On those saturated vertices the
+clique bound therefore holds, and \Lem{lem:gain} with $d=r$ and
+$L=8Q$ gives an independent set of size at least $Qn/r=Q\ell$ in $H$.
+Take this as $A$, truncating to $\lceil n/2\rceil$ if necessary.
+The lower bound survives since $r\ge4Q$. The auxiliary edges serve
+only to construct the cut and restrict candidates for the common
+class. All coloring calls are on induced subgraphs of $G$.
+
+\subsection{Choosing the quota with the cut}
+
+For $B=V(G)\setminus A$ let $e_H(A,B)$ count crossing edges.
+For an integer $0\le a\le r$ put $b=r-a$ and
+\begin{equation}\label{eq:potential}
+ P_a(A)=e_H(A,B)+(2a-r)|A|-\ell a^2,\qquad
+ P(A)=\max_{0\le a\le r}P_a(A).
+\end{equation}
+Completing the square yields
+\[
+ P_a(A)=e_H(A,B)-\frac{|A||B|}{\ell}
+                   -\frac{(|A|-a\ell)^2}{\ell}=P_b(B).
+\]
+Thus $a$ is chosen nearest to $|A|/\ell$, rounding a tie upward
+before naming the sides. We compare integers
+$rP_a(A)=r(e_H(A,B)+(2a-r)|A|)-na^2$.
+At the seed $e_H(A,B)=r|A|$, giving $P(A)\ge P_Q(A)\ge Q^2\ell$.
+For any maximizing quota, $e_H(A,B)\le r|A|$ and
+$|A|\le(a+1/2)\ell$. By symmetry,
+\begin{equation}\label{eq:upper}
+ P(A)\le2a|A|-\ell a^2\le\ell a(a+1),\qquad
+ P(A)\le\ell b(b+1).
+\end{equation}
+Since $(Q-1)Q<Q^2$, both quotas stay at least $Q$ as long as $P$
+does not decrease.
+
+Interchange the sides and their quotas if necessary so that
+\begin{equation}\label{eq:offset}
+ |A|=a\ell-p,\qquad |B|=b\ell+p,\qquad 0\le p\le\ell/2 .
+\end{equation}
+For $x$ on a side $S$ of quota $q$ define its score
+\[
+ h(x)=2d_S^H(x)-d_H(x)+r-2q .
+\]
+Moving $x$ across gains its internal degree minus its external degree
+in crossing edges and $r-2q$ in the size term at the old quotas.
+Thus the gain is $h(x)$. For an independent batch the scores add,
+since no edge has two moving ends.
+
+\paragraph{Four steps.}
+After any move recompute the maximizing quotas and rename the sides.
+\begin{enumerate}[label=\arabic*.]
+\item If some score is positive, move the first such vertex across.
+\item Otherwise, if $p=0$, stop with $M=\varnothing$.
+\item Otherwise, if $p\ge1$ and some vertex of $B$ has score zero,
+move the first such vertex to $A$.
+\item In all remaining cases greedily form a maximal independent set
+$M$ among the vertices of internal degree $a$ in $A$. Put $t=|M|$.
+If $p+t>\ell/2$, move $M$ to $B$. Otherwise stop and reserve $M$.
+\end{enumerate}
+
+Nonpositive scores give $2d_S^H(x)\le2q+d_H(x)-r\le2q$.
+Equality $d_S^H(x)=q$ requires $d_H(x)=r$ and $h(x)=0$.
+Thus a move in step~4 leaves the old affine value unchanged. At the
+new set $A'=A\setminus M$,
+\[
+ P_{a-1}(A')-P_a(A')=-2|A'|+(2a-1)\ell=2(p+t)-\ell>0.
+\]
+A move in step~3 preserves the affine value and reduces the distance
+to the current multiple by one, to $p-1<\ell/2$. The same quota is
+still nearest. Step~1 strictly improves $P$ by comparison at the old
+quota. Since $r<n$, the integer $rP$ has range $O(n^3)$ by
+\eqref{eq:potential}, and each strict increase is at least one.
+At most $n$ consecutive distance reductions are possible. This proves
+termination in $O(n^4)$ rounds.
+
+\paragraph{The stop.}
+Both internal degrees are bounded by their quotas. For $p=0$ the
+orders are precisely $a\ell,b\ell$. For $p>0$ we have
+\begin{equation}\label{eq:stop}
+ p+t\le\ell/2,\qquad
+ \Delta(H[A\setminus M])\le a-1,\qquad
+ \Delta(H[B])\le
+ \begin{cases}b-1 & p\ge1,\\ b & 0<p<1.\end{cases}
+\end{equation}
+Indeed every internal degree-$a$ vertex outside $M$ in $A$ has a
+neighbor in $M$ by maximality. When $p\ge1$, an internal degree-$b$
+vertex in $B$ would trigger step~3. Every member of $M$ has exactly
+$a$ neighbors in $A$ and $b$ in $B$ in $H$.
+
+\section{Completing the Shared Color Class}\label{sec:complete}
+
+Assume $p>0$. We shall use one color on $s$ vertices, including every
+member of $M$. To leave the second part just above its target order,
+put
+\[
+ g=\lfloor p\rfloor,\qquad m=s-t,\qquad f=m-g,\qquad
+ X=A\setminus N_H[M],\qquad Y=B\setminus N_H[M].
+\]
+We need $f$ vertices of $X$ and $g$ of $Y$. From $2t+2g\le\ell$
+and integrality we obtain $2t+2g\le s$, hence $m\ge t+2g$ and
+$f\ge g$. Counting the vertices forbidden by $M$ gives
+\begin{align}
+ |X|&\ge a(\ell-t)-p-t\ge(a-1)m,\label{eq:X}\\
+ |Y|&\ge b(\ell-t)+p\ge bm.\label{eq:Y}
+\end{align}
+Indeed $p+2t\le\ell$ and $\ell-t\ge m$. By \eqref{eq:stop} the
+degrees within the pools in $G$ are bounded by $a-1$ and $b$,
+respectively, with the second bound improved to $b-1$ if $g>0$.
+The pools can have many edges between them, so separate independent
+sets need not give a class.
+
+\begin{lemma}\label{lem:complete}
+Under the hypotheses of the large-palette cut, one can deterministically
+find $f$ vertices of $X$ and $g$ vertices of $Y$ whose union is
+independent in $G$, in polynomial time for fixed $w$.
+\end{lemma}
+
+\begin{proof}
+If $g=0$, apply \Lem{lem:gain} in $G[X]$ with $d=a$ and $L=2^{150}$.
+This gives at least $2^{150}(a-1)m/a\ge m=f$ vertices.
+Suppose $g>0$. Now $m\ge2$. If $m=2$, then $g=f=1$, $t=0$ and
+$s=2$. Both sides are nonempty and a crossing nonedge exists, since
+otherwise both sides would have size at most $r$ and $n\le2r$.
+
+For $m\ge3$ try the two orders of the pools. In the first pool choose
+a live vertex with fewest neighbors in the second live pool, deleting
+its closed neighborhood from both pools after recording it. With
+$u,v$ candidates left in the first and second pools, respectively,
+at most $rv$ edges run between them. The chosen vertex removes at
+most $rv/u$ candidates in the second pool. Thus a fraction at least
+$1-z$ survives, where $z=r/u$. Each choice removes at most $a$ in
+$X$ if $X$ is first, or $b$ in $Y$ if $Y$ is first. If the second
+pool of degree parameter $q$ and demand $h$ retains at least
+$2^{-150}qh$ vertices, \Lem{lem:gain} with $d=q$ and $L=2^{150}$
+finishes. All its applications are in induced subgraphs of $G$ and
+$q\ge Q$. We prove the required survival in one order.
+
+\paragraph{Small demands, $3\le m\le32$.}
+Here $g\ge1$ and $f\ge2$, so
+$1/(g+1)+1/(f+1)\le5/6$. If both $a(g+1)$ and $b(f+1)$ were
+less than $6r/5$, dividing and adding would give $a+b<r$.
+Use $X$ first if $a(g+1)\ge6r/5$, and $Y$ first otherwise.
+Before even the last choice, the respective lower bounds on $u$ are
+\[
+ (a-1)m-a(f-1)=a(g+1)-m,\qquad bm-b(g-1)=b(f+1).
+\]
+Thus $u\ge6r/5-m\ge11r/10$ by $r\ge320$. Each choice preserves
+at least $1/11$ of the opposite pool. Initially it has size at least
+$q m/2$, so the final size is at least $11^{-32}qm/2\ge2^{-150}qh$
+since $11<16$ and $h\le m$.
+
+\paragraph{Large demands with $Y$ first.}
+Suppose $m>32$. As $g\le m/2$, we always have $u\ge bm/2$ in this
+order. If $b\ge r/4$, then $z\le8/m<1/2$ and $\sum z\le4$.
+If $b<r/4$ and $g\le bm/(4r)$, then
+$\sum z\le2rg/(bm)\le1/2$, which also bounds each term.
+For $0\le z\le1/2$, integrating $1/(1-z)\le2$ gives
+$\log(1-z)\ge-2z$. In both cases the surviving fraction is at least
+$\exp(-8)$, sufficient since $\exp(-8)/2>2^{-150}$.
+
+\paragraph{Large demands with $X$ first.}
+It remains to consider $m>32$, $\rho=b/r<1/4$ and $g>\rho m/4$.
+Index the choices by $j=m,m-1,\ldots,g+1$. After $m-j$ choices
+we have $u\ge aj-m$. Write $\xi=m/a$. Then
+\[
+ \xi<\frac{4g}{b(1-\rho)}<\frac{16g}{3b}\le\frac g4
+ \quad\text{since }b\ge64.
+\]
+In particular the first pool stays nonempty. For each choice,
+\[
+ z=\frac ru\le\frac{1}{(1-\rho)(j-\xi)}
+ \le\frac{4/3}{1+3g/4}\le\frac{16}{21}<\frac45 .
+\]
+Comparing the decreasing reciprocal with its integral gives
+\begin{align*}
+ \sum z
+ &\le\frac1{1-\rho}\int_g^m\frac{dx}{x-\xi}
+   =\frac1{1-\rho}\log\frac{m-\xi}{g-\xi}\\
+ &\le\log(m/g)+\frac{\rho\log(4/\rho)+\log(4/3)}{1-\rho}
+ <\log(m/g)+5 .
+\end{align*}
+Here $m/g<4/\rho$ and $g-\xi\ge3g/4$. For the last bound,
+$\rho\log(1/\rho)\le1-\rho$, $\rho\log4<1/2$,
+$\log(4/3)\le1/3$ and $1-\rho>3/4$.
+Also $j-\xi\ge3j/4$ gives $z\le16/(9j)$, whence
+\[
+ \sum z^2\le(16/9)^2\sum_{j=2}^\infty\frac1{j(j-1)}
+ =(16/9)^2<4 .
+\]
+The terms of order at least two in $-\log(1-z)$ sum to at most
+$z^2/(2(1-z))\le5z^2/2$. Therefore
+\[
+ \prod(1-z)\ge\exp\bigl(-\textstyle\sum z-\tfrac52\sum z^2\bigr)
+ \ge e^{-15}g/m .
+\]
+By \eqref{eq:Y} this leaves at least $e^{-15}bg>2^{-150}bg$
+vertices, as desired. All logarithms enter only the analysis.
+Each trial uses integer counts and the exact independent-set procedure.
+The greedy vertices miss all surviving candidates, so the two sets
+together meet both demands and are independent.
+\end{proof}
+
+Adjoining $M$ now gives an independent set $T$ of size $s$, since
+every candidate lies outside $N_H[M]$. When $g=0$ this color is
+confined to $A$.
+
+\section{Rounded Child Orders, Exceptional Rerounding, and Proof of Theorem \texorpdfstring{\ref{thm:main}}{1.1}}\label{sec:round}
+
+When $p=0$ the two induced graphs have palettes $a,b$ and exact
+orders $a\ell,b\ell$. Both means exceed two, so neither graph can
+be the sole odd biclique excluded in \Sec{sec:intro}. Suppose $p>0$.
+After setting aside $T$, the first palette drops by one. With
+$\alpha=\ell-s$ and $\beta=p-g$, \eqref{eq:offset} gives the tentative orders
+\begin{align}
+ |A\setminus T|&=a\ell-p-(s-g)=(a-1)\ell+\alpha-\beta,
+       \label{eq:first}\\
+ |B\setminus T|&=b\ell+p-g=b\ell+\beta.\label{eq:second}
+\end{align}
+The errors in \eqref{eq:first} and \eqref{eq:second} have absolute
+value less than one. As the orders are
+integers, each lies between the floor and ceiling of its palette times
+$\ell$. For palette $q$ this implies an order between $qs$ and
+$q\lceil\ell\rceil$, so every equitable child uses only sizes allowed
+in its parent. If $\ell$ is integral both errors vanish.
+
+By \eqref{eq:stop} the degrees fit and by \eqref{eq:thresholds}
+both palettes exceed $\max\{w,5\}$. The second order is strictly
+greater than $2b$. The first could equal $2(a-1)$ only if $s=2$.
+In that case the smaller rounded order could leave exactly the
+forbidden biclique. We test for it before recursing.
+
+\begin{lemma}\label{lem:reround}
+If $G[A\setminus T]$ is an odd $K_{a-1,a-1}$, one can replace $T$
+by an independent pair $T'$ containing $M$, using one fewer vertex
+of $A$ and one more of $B$. Both new children are equitably colorable
+and their class sizes are allowed in the parent.
+\end{lemma}
+
+\begin{proof}
+Put $d=n-2r>0$. Now $s=2$, $g+t\le1$ and $f\ge1$.
+The original second order is $2b+d$ by subtraction, hence $d\le b$
+by its rounding bound. The new orders
+\[
+ 2(a-1)+1,\qquad 2b+d-1
+\]
+therefore permit only sizes two and three. Keeping $M$ ensures the
+degree bounds. The first child is safe by its order and the second
+could be forbidden only when $d=1$.
+
+If $g=1$ then $t=0$, and $\Delta(G[B])\le b-1$ since $p\ge1$.
+There is an independent pair in $B$ since $|B|\ge2b>b$, and this
+degree bound also precludes the second obstruction after its removal.
+If $g=0$, we need a crossing nonedge. Here $|B|=2b+d$.
+When $d=1$, exclude any vertex $y$ whose removal would leave an odd
+$K_{b,b}$ in $B$. Such a biclique would already be a component
+of $G[B]$ by the degree cap, so there is at most one such $y$.
+At least $2b$ vertices remain eligible.
+
+If $t=1$, the required vertex of $M$ has at most $b$ neighbors
+across, so it has an eligible nonneighbor. If $t=0$, then $|A|=2a$.
+If all pairs between $A$ and the eligible vertices were edges, we
+would have $2a\le r$ and $2b\le r$. Thus $a=b$ and there would be
+exactly $2b=r$ eligible vertices. An exclusion must have occurred,
+so those vertices induce $K_{b,b}$. Yet each already has $r$
+neighbors in $A$, a contradiction. Enumerating pairs and checking
+the induced graphs implements the replacement.
+\end{proof}
+
+\begin{proof}[Proof of \Thm{thm:main}]
+Start with the decision and certificate procedure of \Sec{sec:intro}.
+On a positive instance first use the small-order procedure if $n\le2r$.
+For $n>2r$ and $r<K$, invoke PW, Theorem~1.8. Otherwise use
+\Sec{sec:cut} and, at a positive offset, \Lem{lem:complete} and
+\Lem{lem:reround}. The preceding arguments prove eligibility of both
+children in the original graph. Each inherits the clique bound, has
+smaller palette and satisfies the maximum-degree hypothesis for that
+palette. Inductively color them in disjoint palettes, adding a fresh
+color for the reserved class if one was used. Every edge between
+different pieces is proper and the order bounds prove equity.
+
+Both children are fixed before either recursive call. Their palette
+sizes sum to $r$ or $r-1$. By induction the sum of the leaf palettes
+is at most the root palette, so there are at most $r$ leaves. Every
+internal node has two children, giving at most $2r-1$ nodes including
+the base calls, even when the splits are unbalanced.
+
+For fixed $w$, \Lem{lem:gain}, the cut round bound and the pair scans
+give polynomial work at each internal node. More explicitly, for
+$w=2$ we may allow $O((1+n)^{20})$ word operations per node outside
+the fixed-palette solver. There are $O(n^4)$ cut rounds with at most
+$O(n^3)$ work per scan. Testing $O(n^2)$ replacement pairs by
+rebuilding both graphs and checking degrees and shores fits this bound.
+There are at most a constant number of independent-set searches per
+node. Each has at most $n$ stages with at most $n$ trial neighborhoods
+each. In a trial one may rescan the whole adjacency matrix and sum
+the scaled potential entries. Tabulating or comparing the
+$O(n\log(n+2))$-bit integers of \Sec{sec:gain} takes at most
+$O((1+n)^4)$ word operations per arithmetic operation even by
+school arithmetic, with at most $O(n^2)$ such operations per trial.
+A base call at palette below $K$ costs at most
+$O_K((1+n)^{2K+18})$ by PW, including padding. Since $r<n$ in
+the recursion, the stated $c_2=2K+100$ suffices. For general fixed
+$w$ take an exponent large enough for the polynomial in \Sec{sec:gain},
+the same scans and the bounded-palette calls, allowing an extra factor
+$O(1+n)$ for the tree. We can and do take it large enough also for
+the ordinary coloring procedure in \Sec{sec:ore}.
+
+The thresholds need not be stored. One may attempt the cut with the
+searches described in \Sec{sec:checks}, testing the actual degrees,
+orders, independence and child decisions before committing to it.
+Reject a proposed split with a child palette below three. On failure
+use the fixed-palette algorithm at this node. The proof above guarantees
+success at $r\ge K$ and $n>2r$, so this implementation has the same
+uniform polynomial bound.
+\end{proof}
+
+\section{Ore-Degree Extension}\label{sec:ore}
+
+We need ordinary coloring twice, here and in the unrestricted split.
+For clarity we give the constructive form of Brooks' theorem~\cite{Brooks}
+used in both places, following PW, Lemmas~8.4--8.5.
+
+\paragraph{Moving one hole.}
+Let $\Delta\le q$, $q\ge3$, with no $K_{q+1}$. Suppose all but one
+vertex are properly colored with $q$ colors. If a color is missing at
+the uncolored vertex, fill this hole. Otherwise the $q$ neighbors all
+have different colors. Copy the color of the next neighbor on a walk
+to the hole and uncolor that neighbor. This preserves propriety and
+all current color counts. If the component contains a vertex of degree
+less than $q$, walk to it, filling at the first opportunity.
+
+In a $q$-regular component we find an even simple cycle with a
+designated vertex on no chord of the cycle. Minimize $|J|$ over
+vertices $v$ and components $J$ left by deleting $v$ from this
+component. The graph on $J\cup\{v\}$ has no cut vertex. Deleting
+$v$ leaves $J$ connected and any other cut would give a smaller
+component away from $v$. Every member of $J$ retains degree $q$,
+so this graph has a cycle. Take a shortest cycle, found by searching
+between pairs of neighbors of a deleted vertex over all such choices.
+It is induced and suffices if even.
+
+For a triangle, extend it greedily to a maximal clique $C$ in this
+graph. It cannot span, by the degree in $J$ and the excluded clique.
+An outside vertex $z$ with two contacts $x,y$ in $C$ misses some
+$u\in C$, so $z,x,u,y,z$ works with $z$ designated.
+For a shortest odd cycle $C$ of length $h\ge5$, it cannot span
+since it is induced, and two contacts from outside would give a cycle
+of length at most $\lfloor h/2\rfloor+2<h$. Thus in either remaining
+case each outside vertex sees at most one vertex of $C$. A component
+outside $C$ attaches to at least two different vertices of $C$, by
+absence of cut vertices. Take a shortest path with distinct ends in
+$C$ and nonempty interior outside it. Its interior is chordless and
+its first interior vertex has only the initial contact in $C$. Close
+the path by one or two clique edges, or by one of the two arcs of
+the odd cycle, choosing even length. The first interior vertex is
+a valid designated vertex.
+
+Route the hole there and traverse the even cycle repeatedly. A full
+circuit cyclically shifts the colors at the other positions by one.
+Outside neighbors of the designated vertex do not change during these
+circuits. If blocked at every return, its two cycle neighbors would
+always show the same two distinct colors, as an unordered pair.
+After all rotations this requires alternation around an odd number of
+positions, impossible. This polynomial search adds one occurrence of
+one color and preserves every other count. Inserting vertices in order
+therefore gives an ordinary $q$-coloring. Equivalently one may start
+with a colored edgeless graph and insert edges, uncoloring one end on
+a conflict. The intervening subgraphs satisfy the same hypotheses.
+
+\begin{proof}[Proof of \Thm{thm:ore}]
+Every neighbor of a vertex in $H_+$ has degree less than $r$ by
+the Ore bound. Hence $U$ is independent. Every remaining vertex of
+original degree $r$ has a neighbor in $J$ by maximality, giving
+$\Delta(G-U)\le r-1$. We must complete $U$ to an independent
+$s$-set. If $u=s$ it is complete. If $|Z|\ge(r-1)(s-u)$, color
+$G[Z]$ ordinarily with $r-1$ colors by the hole procedure, valid since
+$\omega(G)\le w<r$. A largest class contains at least $s-u$ vertices.
+Any independent set of that size in $Z$ works.
+
+After removing the completed class the order is $(r-1)s>2(r-1)$,
+the maximum degree is at most $r-1$, and $r-1>\max\{w,5\}$.
+Thus the only possible negative graph is excluded by order.
+\Thm{thm:main} gives the other $r-1$ classes, all of size $s$,
+within the claimed bound.
+
+Every nonisolated vertex has degree at most $2r-1$ by applying the
+Ore inequality to an incident edge. Hence $|N[x]|\le2r$ for all $x$.
+If $u\le s/3$ then $|Z|\ge rs-2ru\ge rs/3$. For
+$r-1\ge D_w(3)$, \Lem{lem:gain} gives at least
+$3|Z|/(r-1)\ge rs/(r-1)\ge s-u$ independent vertices, as required.
+
+For the examples take integers $l\ge3$, $r=2l+1$ and $s\ge3$.
+Use two sets $P,R$ of size $ls$ each, indexed modulo $ls$, with
+$P_i$ adjacent to $R_{i+j}$ for $0\le j<l-1$. Add $s$ independent
+vertices $v_i$ indexed modulo $s$, joining $v_i$ to the $3l$
+consecutive vertices of $P$ starting at $P_{il}$ cyclically.
+Each block of $l$ consecutive positions starting at a multiple of $l$
+is covered by three such intervals. The degrees on the new vertices,
+$P$ and $R$ are $3l,l+2,l-1$, respectively. Thus
+$\Theta=4l+2=2r$ and $\Delta-r=l-1$. The offsets zero and one
+connect $P\cup R$, and every new vertex meets it. This bipartite
+graph has order $rs$ and $U=\{v_i:0\le i<s\}$, of size $s$.
+For fixed $s$ it has $ls(l-1)+3ls$ edges, of order $n^2$.
+\end{proof}
+
+\paragraph{Limit of the reduction.}
+Without the degree cap, a nonpositive score at quota $q$ gives only
+\[
+ d_{\rm in}(x)\le q+\left\lfloor\frac{d_H(x)-r}{2}\right\rfloor .
+\]
+A high-degree vertex can exceed the quota, and its deletion can also
+exceed the budget of \Sec{sec:complete}. Even in triangle-free graphs
+the required high vertices need not fit one class. In $r$ disjoint
+copies of $K_{r-1,r+1}$ for $r\ge7$, every edge has degree sum $2r$
+and $s=2r$, but $r(r-1)>s$ vertices have degree $r+1$.
+
+\section{Clique-Unrestricted Balanced Split and Sharp Obstructions}\label{sec:unrestricted}
+
+The first use of the independent-set gain can be avoided altogether.
+Even at $\alpha(G)=n/r$ there is an effective initial cut. We first
+prove the split theorem and then examine separately the feasibility
+of its children and of a shared class.
+
+\subsection{A weighted initialization}
+
+\begin{proof}[Proof of \Thm{thm:split}]
+Start with $G$ and temporarily allow parallel edges, but no loops.
+Whenever two distinct vertices have positive deficits from degree $r$,
+add between them a number of edges equal to the smaller deficit.
+Each step saturates at least one more vertex. At the end at most one
+deficit remains and it is at most $r$.
+
+In the simple support of this multigraph, every $K_{r+1}$ is a whole
+component and all its edges have multiplicity one, since each vertex
+already has $r$ different neighbors. Each such clique contains an edge
+absent from $G$. Delete one such edge from each, obtaining $H$.
+Its support contains $G$ and is $K_{r+1}$-free. Its total deficit is
+\begin{equation}\label{eq:deficit}
+ D_*=\sum_x(r-d_H(x))\le r+2\lfloor n/(r+1)\rfloor<3n/4,
+\end{equation}
+since $r<n/2$ and $2/(r+1)\le1/4$.
+
+Color the simple support ordinarily with $r$ colors by \Sec{sec:ore}.
+Put $q=\lfloor r/2\rfloor$ and let $A$ be the union of $q$ uniformly
+chosen colors without replacement, including unused colors in the
+choice space. Each vertex is selected with probability $q/r$.
+Each edge, counted with multiplicity, has differently colored ends,
+so it crosses with probability $2q(r-q)/(r(r-1))$. Substituting
+$\E|A|=nq/r$ and $|E(H)|=(rn-D_*)/2$ in \eqref{eq:potential} gives
+\begin{align*}
+ \E P_q(A)
+ &=\frac{(rn-D_*)q(r-q)}{r(r-1)}-\frac{nq(r-q)}r\\
+ &=\frac{(n-D_*)q(r-q)}{r(r-1)}>\frac n{16},
+\end{align*}
+using \eqref{eq:deficit} and $4q(r-q)\ge r(r-1)$.
+
+Decide the colors successively, keeping the feasible decision of larger
+conditional expectation. With $h$ undecided colors and $j$ places left,
+the marginal is $j/h$ for $h>0$, and the crossing probability for two
+undecided colors is $2j(h-j)/(h(h-1))$ for $h\ge2$. With one decided
+end use the marginal or its complement, and with both decided use the
+actual indicator. These formulas include the last decision and compute
+the expectation exactly with polynomially bounded integers after
+clearing denominators. The conditional average proves that the final
+$P_q(A)$ exceeds $n/16$.
+
+Run the four steps of \Sec{sec:cut}, counting incidences and crossing
+edges with multiplicity. The score identity holds edge by edge.
+Independence in the support makes the batch additive, and
+\eqref{eq:upper} uses only the degree cap. Thus throughout the process
+\[
+ \ell\min\{a(a+1),b(b+1)\}\ge P(A)>n/16 .
+\]
+This proves the desired lower bound and keeps both quotas positive.
+The same $O(n^4)$ round bound holds since each multiplicity is at most
+$r$ and the total degree is at most $rn$. The ordinary coloring,
+conditional expectations and weighted scans all have absolute
+polynomial exponents. At a positive-offset stop, each member of $M$
+has $a$ internal and $b$ external incidences in $H$. Removing the
+extra edges preserves independence and all the upper degree bounds
+in \eqref{eq:stop}, including the two bounds at each member of $M$.
+At zero offset the two quota bounds hold directly.
+\end{proof}
+
+In particular the neighborhood counts \eqref{eq:X}--\eqref{eq:Y}
+remain valid, since a distinct neighbor costs at least one incidence.
+For $r\ge16Q(Q+1)$ this initialization would also suffice in the
+bounded-clique proof. But it gives no guarantee of a large independent
+set in the surviving pools. To see the loss of gain even on connected
+inputs, arrange $h\ge3$ disjoint copies of $K_r$ in a ring and add
+one edge between each successive pair using distinct incoming and
+outgoing endpoints in each clique. For $r\ge3$ the maximum degree
+is $r$. Each clique contributes at most one independent vertex and
+one can take an unused vertex from each, so $\alpha(G)=h=n/r$.
+The graph also has an equal coloring, by using all $r$ colors in each
+clique with colors one and two on the incoming and outgoing endpoints.
+
+\subsection{An integral stop with two impossible children}
+
+\begin{proposition}\label{prop:integral}
+For each odd $q\ge3$ there is a connected $r$-regular graph with
+$r=2q$ and an equal $r$-coloring for which a positive integral stop
+has a $K_{q+1}$ on each side.
+\end{proposition}
+
+\begin{proof}
+Take $A,B$ of size $4q$ each. Within each side put a clique of order
+$q+1$ and $3q-1$ isolated vertices. Denote the cliques by $C_A,C_B$
+and the independent sets by $I_A,I_B$, indexing each from zero.
+Join the cliques by all crossing edges except the matched pairs of
+equal index. Between the independent sets join index $i$ of $I_A$
+to indices $i+j$ of $I_B$ modulo $3q-1$, $0\le j<2q$. Delete
+the edge of clique indices $(0,1)$ and the edge of independent-set
+indices $(0,0)$. Join the exposed vertex of each clique to the exposed
+independent vertex on the opposite side.
+
+Each clique vertex had $q$ neighbors on either side, and each
+independent vertex had $2q$ across. The switch preserves these counts.
+The two cliques remain connected to each other. Offsets one and two
+between the independent sets give paths between successive indices,
+and the new edges connect the two types. With $\ell=4$ the quotas
+are $(q,q)$ and $p=0$. The scores on clique and independent vertices
+are respectively zero and $-2q$. Thus this is a stop, with
+\[
+ P=8q^2-q(q+1)-4q^2=4q^2-q(q+1)>0 .
+\]
+Each child requires more than $q$ colors.
+
+In the parent give the $q+1$ matched clique pairs distinct colors.
+Assign half of those colors to each side, adding two independent
+vertices of that side to each assigned pair. Use $(q-1)/2$ fresh
+colors per side, disjoint between sides, on groups of four independent
+vertices. This uses $q+1+2(q-1)=3q-1$ such vertices per side.
+Place the switched independent vertex on each side in a fresh group,
+so neither new edge is monochromatic. The matched clique pairs
+are nonedges, and no independent-set color is used on both independent
+sets. This gives $2q$ independent classes of size four.
+\end{proof}
+
+Even at a zero-offset stop where a child of palette $q\ge6$ has no
+$K_{q+1}$, the decision test must still exclude a single odd $K_{q,q}$
+whose deletion leaves a partition into $K_q$'s. The remainder in this
+case is nonempty because the order exceeds $2q$.
+
+\subsection{A unique reservation that cannot be completed}
+
+\begin{proposition}\label{prop:reservation}
+For $a\ge4$, $r=2a$ and $s=4a$ there is a connected equally
+$r$-colorable graph with $\Delta=r$, $\Theta=2r$ and a stop at
+$p=1$ with quotas $(a,a)$. Both sides are $K_{a+1}$-free, but the
+unique maximal reservation cannot be extended to meet the two demands
+of \Sec{sec:complete}.
+\end{proposition}
+
+\begin{proof}
+Let $|A|=as-1$ and $|B|=as+1$. Inside $A$ take $2a-1$ disjoint
+stars $K_{1,a}$ followed by $2a-1$ disjoint cliques $K_a$. These
+use $(2a-1)(2a+1)=as-1$ vertices. Index both sides from zero, keeping
+the components of $A$ consecutive in that order. Make $B$ independent.
+Join $A_i$ to $2a-d_A(A_i)$ consecutive vertices of $B$ starting at
+$B_i$, cyclically in $B$.
+
+Each vertex of $A$ has degree $2a$. Interval lengths range from $a$
+to $2a-1$. Among the $a$ possible consecutive starts ending at or
+just before any position in $B$, at most two are missing. Hence the
+degrees in $B$ lie between $a-2$ and $2a-1$. Consecutive intervals
+overlap and all vertices of $B$ are covered, giving connectivity.
+An internal edge of $A$ attains degree sum $4a$. The stated clique
+exclusions follow from the components.
+
+The offset is $1<s/2$, so the nearest quotas are $(a,a)$. The
+scores on $A$ are twice the internal degrees minus $2a$, and on $B$
+they are the negatives of the degrees. Only the star centers have
+zero score, and precisely these have internal degree $a$. They are
+independent, forcing all $2a-1$ into $M$. As $1+|M|=2a=\ell/2$,
+the batch does not move. Counting incidences in $A$ yields
+\[
+ P=2a(as-1)-(2a-1)\bigl(2a+a(a-1)\bigr)-sa^2
+   =a(2a+1)(a-1)>0 .
+\]
+All star leaves are forbidden by $M$. The $2a-1$ cliques can supply
+only $2a-1$ further vertices, whereas $s-1-|M|=2a$ are required
+in $A$. This is a deficit of one even before any choice in $B$.
+
+To color the parent, use $0,\ldots,a-1$ in order on every clique.
+On star $j$, $0\le j\le2a-2$, put $d=(j+1)\bmod a$. Give the
+center color $(d+1)\bmod a$, use every other color once on the leaves
+and repeat $d$ on the last leaf. Before the repeats each color occurs
+$4a-2$ times. The repeats add two of every positive color and one
+of zero. Write $N_B=|B|$. The last vertex of $B$ sees exactly the last
+$a-1$ vertices of the last clique. Indeed clique intervals have length
+$a+1$, the last clique starts at $N_B-2-a$, and the starts reaching
+$N_B-1$ are $N_B-1-a$ through $N_B-3$. No star interval reaches
+that far since $(2a-1)a$ clique positions follow the stars and the
+maximum length is $2a-1$. The first vertex of the last clique has
+color zero, so $B_{N_B-1}$ can take zero. The remaining $as$
+vertices of $B$ take $a$ fresh colors in groups of $s$. All classes
+are independent and equal.
+\end{proof}
+
+Thus even an exact independent-set oracle would fail at this stop
+with the prescribed reservation. The next example has no reservation.
+
+\subsection{A strict local maximum requiring many shared classes}
+
+\begin{proposition}\label{prop:shared}
+For every integer $p\ge2$, put $a=2p$, $r=4p$ and $s=2p+4$.
+There exists a connected graph of order $rs$ with $\Delta=r$
+and $\Theta=2r$ having a cut with quotas
+$(a,a)$ and empty reservation at which both internal maximum degrees
+are at most $a-1$ and every single-vertex move strictly decreases $P$.
+At this cut the minimum number of shared classes over all equal
+$r$-colorings is precisely $p$.
+\end{proposition}
+
+\begin{proof}
+Take separately indexed sides of sizes $as-p$ and $as+p$, starting
+at zero. In $A$ put $p$ internally isolated vertices followed by
+$s-1$ consecutive cliques $K_a$, using $p+(s-1)a=as-p$ vertices.
+Make $B$ independent and join $A_i$ to consecutive vertices of $B$
+starting at $B_i$, using length $2a$ at the first $p$ positions and
+$a+1$ thereafter. No interval wraps. The first $p$ intervals end
+before $|B|$ since $p+2a\le as+p$, and the last start is
+$|B|-a-1$. Consecutive intervals overlap and they cover $B$. Thus
+the graph is connected. All $A$ degrees are $2a$ and all $B$ degrees
+are between one and $2a$, since the starts are distinct. A clique
+edge gives degree sum $4a$.
+
+The offset is $p$, and $p+1<s/2$ ensures that the quota remains $a$
+on either side even after any singleton move. The scores on $A$ are
+$-2a$ or $-2$, and those on $B$ are strictly negative. Hence every
+such move decreases the maximum in \eqref{eq:potential}. No internal
+degree equals $a$, so the reservation is empty and this cut stops.
+Its value is
+\[
+ P=2a(as-p)-(s-1)a(a-1)-sa^2=a(s-1)>0 .
+\]
+In any equal coloring a class confined to $A$ needs at least one of
+the $p$ internally isolated vertices, since all cliques together
+supply at most $s-1$ of its members. There are at most $p$ such
+classes. A clique forces at least $a$ colors to occur in $A$, so at
+least $a-p=p$ classes are shared.
+
+For equality give each clique the colors $0,\ldots,a-1$ in order.
+Give the first $p$ vertices of $A$ colors $p,\ldots,a-1$ and the
+last $p$ vertices of $B$ colors $0,\ldots,p-1$ in order.
+A clique vertex reaching any of these last $B$ positions must have
+index at least $|B|-p-a$, since its interval has length $a+1$.
+The last clique begins at $|B|-2a$, and the difference is $a-p=p$.
+Thus none of these $B$ vertices sees a clique position carrying
+its own color. Each of the first $a$ colors now occurs $s$ times.
+Partition the remaining $as$ vertices of $B$ into $a$ classes of
+size $s$ with fresh colors. Exactly $p$ classes are shared.
+\end{proof}
+
+\begin{proof}[Proof of \Thm{thm:barriers}]
+Propositions~\ref{prop:integral}, \ref{prop:reservation}
+and~\ref{prop:shared} give the three assertions, respectively.
+In the first, regularity gives $\Theta=2r$ and the displayed value
+is $3q^2-q$ with $r=2q$.
+\end{proof}
+
+These obstructions concern particular stopping cuts. In particular
+no constant bound on the number of shared classes suffices at an
+arbitrary strict local maximum. They leave open the possibility of
+selecting a different cut.
+
+\section{Standalone Verification Suite and Triangle-Free Base Specialization}\label{sec:checks}
+
+The proof of \Thm{thm:main} uses PW, Theorem~1.8, at bounded
+palettes. The companion \alg{verify.py} uses a shorter construction
+for triangle-free inputs. We describe it in detail to specify which
+parts of the proof the finite tests exercise. The script's variable
+\alg{k} is the palette size $r$. In this section the parameters $r,s$
+always refer to the current call.
+
+\subsection{Searches and recursive interfaces}
+
+The routine \alg{plateau} uses $rP$ and the integer offset $rp$.
+The routine \alg{cut} takes the better of greedy and potential-based
+independent sets at initialization. In a second pool it first accepts
+a successful greedy search. It tries both orders and tests alternative
+pairs when rerounding. The triangle-free solver \alg{triangle} can
+attempt this cut already at $r=8$, requiring both quotas to be at
+least four. Thus even a reduced first palette is at least three.
+The small-palette eligibility argument uses the nonrigidity proved
+below. At divisible orders \alg{divisible} handles exceptional
+components before attempting a cut. The weighted initialization in
+\alg{general\_plateau} uses \alg{ordinary} on the simple support and
+\alg{grouped\_seed} for the conditional expectations.
+
+For a fixed clique bound, \alg{independent\_bounded} tries powers of
+two $A_0\le N_0$ and retains its largest independent set. This includes
+the scale in \Sec{sec:gain} whenever necessary. Indeed if the initial
+$R<LN_0/d$, then $N_0\ge\lambda>d/L\ge A_0$. At each stage
+minimum-degree greedy realizes the permutation bound. In the sum of
+reciprocal closed degrees, deleting the closed neighborhood of a
+minimum-degree vertex of degree $j$ loses at most $(j+1)/(j+1)=1$,
+and surviving summands cannot decrease. Telescoping proves the claim.
+For a trial scale the routine stops if $\lambda<\Lambda$ after
+trimming. The invariant in \Sec{sec:gain} guarantees the target has
+then been attained at the required scale. The number of scales is
+logarithmic and for fixed $w$ their rational parameters have polynomial
+bit length.
+
+The routine \alg{join\_cut} tests graphs containing triangles with
+triangle-free children. Arbitrary bounded-clique leaves containing
+triangles require the general PW algorithm. The script omits its
+general triangle deletions and replay procedures. The routine
+\alg{ore\_peel} implements the sufficient test of \Thm{thm:ore} on
+triangle-free graphs. Failure to complete the class is inconclusive.
+
+\subsection{Nonrigidity and compensation}
+
+A nonempty triangle-free graph with $\Delta\le r$ and an equal
+$r$-coloring admits a near coloring whenever $r\ge3$. We give the
+argument behind \alg{make\_near} (PW, Lemmas~7.1, 7.5 and 7.6).
+If a vertex misses another color, move it there. Otherwise draw
+$x\to v$ when $v$ is the only neighbor of $x$ of its color.
+Every vertex sees all $r-1$ other colors and at most one is doubled.
+Hence each outdegree is at least $r-2$. If two vertices point to $v$,
+they are nonadjacent. Move both to the color of $v$ and move $v$ to
+one of their old colors exhausted in its neighborhood. Such a color
+exists since the pair either exhausts a doubled color or includes
+a singleton color. The old class of $v$ gains one member and one
+other class loses one. For $r\ge4$ an indegree of at least two
+exists by summation.
+
+For $r=3$ failure of these local moves forces all indegrees and
+outdegrees to be one. Every vertex has degree three with one unique
+and two equal-colored contacts. The arcs form disjoint directed cycles.
+Swapping the colors on a mutual pair preserves propriety and counts.
+Suppose $x,y$ are mutual with colors $1,2$. Choose a neighbor $u$
+of $x$ of color $3$, with predecessor $z$ and successor $z'$ in
+the arc digraph. Since $y$ points to $x$, $u$ cannot point to $x$.
+Thus $u$ sees two vertices of color $1$ and $z'$ has color $2$.
+If $z=z'$, the other two neighbors of $z$ have color $1$. Neither
+is $x$, as $z\ne y$ by triangle-freeness and $x$ has only one
+color-$2$ neighbor. Neither meets $x$ or $y$ by their colors and
+the mutuality of $x,y$. Switching $x,y$ therefore leaves those two
+neighbors still not pointing to $z$, and $u$ ceases to point to $z$.
+The resulting indegree zero forces a local move. If $z\ne z'$, then
+$z$ is the other color-$1$ neighbor of $u$. It sees neither $x$
+nor $y$. After the switch $u$ points to $z$ and $z$ still points
+to $u$. Unless a local move already works, we are in the preceding
+case with the colors at $x,y$ reversed. This proves sufficiency of
+the search through two mutual switches.
+
+In the absence of mutual pairs, three consecutive vertices on any
+directed cycle have distinct colors, by uniqueness at the middle
+vertex. Colors repeat with period three. A chord from $v_i$ to $v_j$
+would give $v_j$ the predecessor's color at $v_i$, making $v_{j+1}$
+the color of $v_i$ in violation of uniqueness at $v_j$. Each vertex
+therefore has one external contact of its predecessor's color.
+Take a shortest directed cycle $C$ and another cycle $C'$ meeting it
+by an edge. Rotating $C$ to successor colors preserves counts and
+propriety. If only part of $C'$ meets $C$, take an arc $u\to v$ of
+$C'$ entering that part. The external neighbor of $v$ changes from
+its predecessor's color to its successor's color, since the neighbor
+itself has predecessor of color equal to that of $v$. Thus $v$ now
+points to $u$, which still points to $v$. The mutual search works.
+Otherwise every vertex of $C'$ meets $C$. Minimality of $C$ and
+the unique external contacts force equal lengths and a perfect
+matching between the cycles.
+
+Write them in directed order as $v_1,\ldots,v_h$ and
+$w_1,\ldots,w_h$, with $v_1w_1$ matched. Relabel so that $v_i$ has
+color $i$ modulo three, using residues $1,2,3$. Then $w_i$ has color
+$4-i$ since $w_1$ has color $3$ and its predecessor has color $1$.
+If $v_2w_j$ is matched then $j\equiv0\pmod3$. Swap the colors at
+$v_1,v_2$, change $w_1$ to color $1$ and give $w_j,\ldots,w_h$
+their successors' old colors. The suffix loses a $1$ and gains a $3$,
+canceling the change at $w_1$. The boundary colors at
+$(w_{j-1},w_j)$ and $(w_h,w_1,w_2)$ are $(2,3)$ and $(3,1,2)$.
+The swapped pair has outside cycle neighbors of color $3$, and its
+matched pairs now have colors $(2,1),(1,3)$. Each other shifted
+vertex changes from one less than its mate's color to two less,
+modulo three. Thus the result is proper and equal. If $j>3$ then
+$w_{j-1}$ loses its only neighbor of color $1$, as its mate and
+$w_{j-2}$ are unchanged. Failure over all starts and both orders
+of the cycles therefore forces every match $v_iw_j$ to imply
+$v_{i+1}w_{j+2}$ and $v_{i+2}w_{j+1}$ cyclically. Starting at
+$v_1w_1$ forces both $v_3w_5$ and $v_3w_2$, giving $h\mid3$,
+impossible in a triangle-free graph. The routine enumerates exactly
+these types of switches and rotations, testing candidate colorings.
+
+\paragraph{Padding and exceptional components.}
+At a nondivisible order above $2r$ where a cut is unused, pad once
+to a multiple of $r$ by an isolated clique of order less than $r$.
+Padding vertices have negative indices and real vertices nonnegative
+indices. In an equal coloring each class loses at most one vertex
+upon restriction. At divisible order remove the odd $K_{r,r}$
+components and color the remainder. Apply the opposite or cyclic
+transfers of \Sec{sec:intro} to pairs or triples of components.
+For a single exceptional component with a nonempty equal remainder
+use the preceding near coloring, or move one padding vertex to a color
+absent on the padding. A lone exception with empty remainder is
+impossible by parity. In particular, even for $3\le r\le5$ the only
+negative triangle-free instance is the lone odd biclique. This proves
+eligibility for the early cuts by the order and rerounding arguments
+of \Sec{sec:round}.
+
+\subsection{Edge insertion and the accessible classes}
+
+On a divisible graph with the exceptions removed, start with equal
+classes by index modulo $r$ in sorted order. The padding vertices occur
+first in distinct classes. Insert edges in lexicographic order, hence
+the padding edges first. No prefix contains a forbidden component,
+since a saturated exception in a prefix would persist in the final
+graph. The only triangles lie in the isolated padding. At each
+conflicting insertion uncolor an endpoint and use the hole walk of
+\Sec{sec:ore}. Its final counts are equal or near, since only the
+initial removal and last insertion affect totals.
+
+In a near coloring let $S$ be the short class and $L$ the long one.
+Draw an arc $X\to Y$ between distinct classes if some member of $X$
+misses $Y$, and retain a witness. A simple path to $S$ moves the
+vacancy to its start by moving the witnesses in reverse order. Each
+recipient is a subset of its old class when it receives a vertex.
+Each moved witness now gives the reverse arc, since the new entrant
+to its old class missed that whole class. A path from $L$ gives
+equality. Otherwise the \emph{accessible} names are those reaching
+$S$, including $S$ itself. Denote their number by $a$. Let $D$ be
+the union of the other $b=r-a$ classes and call its vertices
+\emph{payers}. Each payer sees every accessible class, so
+\begin{equation}\label{eq:payers}
+ |D|=bs+1,\qquad \Delta(G[D])\le b .
+\end{equation}
+If any payer is a padding vertex then every accessible class contains
+one padding vertex and at most $b-1$ padding vertices remain in $D$.
+The same conclusion holds after any exchange preserving the contacts
+and independent accessible classes.
+
+A full accessible class $X$ is \emph{terminal} if all other accessible
+names reach $S$ avoiding $X$. Equivalently $X$ can be a leaf of a
+spanning tree directed to $S$, by building the tree without $X$ and
+then attaching it. A member missing a different accessible class is
+a \emph{mark}. Every mark of a terminal class can be exported along
+such a path, leaving the vacancy at $X$. When $a=1$ we test $S$
+alone, without marks or exports. A payer is a \emph{solo} at $c\in X$
+if its sole neighbor in $X$ is $c$. A phase must give equality or
+return a near coloring with strictly more accessible names. During a
+phase we may postpone coloring $D$ while retaining \eqref{eq:payers}
+and the required contacts.
+
+For two-color tests, find the two shores in each bipartite component,
+allowing an empty shore at an isolate. Starting with the attainable
+size zero, add either shore size of each successive component, storing
+predecessors. This decides and realizes any prescribed first size in
+polynomial time, rejecting nonbipartite graphs. In particular paths
+and even cycles of even total order balance, by taking opposite
+orientations on pairs of odd-order paths.
+
+\subsection{One inaccessible color}
+
+Here $D=L$ and $a=r-1$. We spell out the use of PW, Lemma~8.8,
+Proposition~8.9 and Lemmas~9.1--9.2, in \alg{one}. After any change,
+first check whether a payer misses an accessible class, in which case
+a path shift and its insertion give equality. At a terminal leaf $X$
+try each export and test exact two-color balance on what remains of
+$X$ together with $L$. On failure, every component of $G[X\cup L]$
+starting at a degree-one vertex in $L$ is a balanced path ending in
+$X$ and containing no mark. In fact every member of $L$ and every
+unmarked member of $X$ meets the other $r-2$ accessible names outside
+$X$, so no branch precedes a mark or an end. Upon reaching a mark one
+could export it and interchange the two colors on the preceding segment,
+now a component with one extra vertex of $L$. A second end in $L$
+allows the same switch on the entire path after exporting a mark
+elsewhere. Such a mark exists since $X$ reaches $S$. Both switches
+are covered by the exact test.
+
+\paragraph{Three colors.}
+There is one full accessible class $X$. On failure some component
+of $G[X\cup L]$ has more long than full vertices. Its long vertices
+all have degree two there, by the path test. Contract their two-edge
+paths to edges of a loopless multigraph on the full vertices.
+Prune vertices of degree at most one. The excess of edges over
+vertices stays positive, so minimum degree two and maximum degree
+three give at least two vertices $x,x'$ of degree three in the
+remaining multigraph. All their neighbors are in $L$. Move $x$
+to $S$ and repeat with the new full class $S\cup\{x\}$, which
+points back via $x$. Failure gives another such degree-three vertex
+$z\ne x$ originally in $S$.
+
+Return to the original coloring and interchange $z$ with each of
+$x,x'$ in turn. These are legal since all three see only $L$.
+If a trial with $u\in\{x,x'\}$ fails, $z$ must see every subdividing
+neighbor of $u$ in the pruned multigraph. Otherwise a missed neighbor
+is now a long-side end. In the subdivision with $u$ removed and
+its subdividing vertices retained, every surviving full vertex has
+degree at least two. The required balanced path cannot end at one
+of them or leave through one without branching. A subdividing vertex
+had both full neighbors in the subdivision, so its only possible
+new exit is to $z$, of degree three, also impossible. Thus failure
+of both trials gives three vertices with the same three neighbors,
+a saturated $K_{3,3}$, excluded in this prefix. The routine tries
+all first exports and all such interchanges.
+
+\paragraph{More colors.}
+For $r\ge4$, take a tree of shortest paths toward $S$. If it is a
+path, move its last witness into $S$. The reverse arc and the preceding
+arc into the shrunken class give two different children of the new
+root in a shortest-path tree. In a tree with at least two leaves,
+choose a parent all of whose children are leaves. If every child
+points to some other nonleaf, redirect the children there. There is
+no cycle since the old parent had no nonleaf descendant, and it
+becomes a new leaf. After at most $a$ such changes we have a leaf $X$
+pointing to just one nonleaf. Keep the tree, calling the $h\ge1$
+other leaves helpers. Switching a failed balanced path at a helper
+retains every tree arc, since no mark moves and no tree arc enters
+that helper.
+
+Call members of $L$ with two neighbors in $X$ doubles. Match as
+many doubles as possible into $X$ on contact edges by alternating
+augmentations. The matching deficiency $\delta$ is positive, since
+some component on $X,L$ has a surplus of long vertices and all these
+are doubles by the path test. Queue the initially unmatched doubles,
+recording the partition and matching with each first exposure.
+For an exposed double try keeping it and independently try switching
+its balanced path at each helper. It meets each helper exactly once.
+Internal long vertices of that path spend their extra contact at
+the helper and internal helper vertices are unmarked with two
+neighbors in $L$. Both kinds therefore meet $X$ exactly once.
+Only the exposed double leaves the set of doubles and only the
+opposite end can newly enter. Repeat the path and missing-contact
+tests in each state. If the new end is not double or a free position
+in $X$ is adjacent to the exposed double, the matching certifies a
+smaller deficiency. Restart with a maximum matching. Otherwise, for
+each of the two contacts independently, match the exposed vertex
+there and queue the displaced one with this state if it is an
+original double not previously recorded.
+
+For completeness, suppose the queue is exhausted without success
+or improvement. Let $U_0$ be the processed original doubles, $V_0$
+the opposite helper ends tried, and $C=N_X(U_0\cup V_0)$, the union
+of their neighborhoods in $X$. The matched positions have stayed
+fixed. Every original mate at a position of $C$ is in $U_0$, being
+exposed either at the first change of this position in a recorded
+history or in the present trial. Including the initially unmatched
+vertices gives $|U_0|\ge|C|+\delta$.
+
+Along the history first exposing $v\in U_0$, it remained in $L$,
+since no double could be internal to a switched path. Its original
+path at each fixed helper persists. A switch at that helper uses a
+different component. At a different helper a switch cannot remove
+an internal long vertex of the path, whose one extra contact is
+already spent. Every new long vertex has just one contact at the
+fixed helper, since it has two at the switched helper or in $X$
+on a nonimproving trial. A new attachment would branch at an internal
+helper vertex or give a second long end, contrary to the repeated
+path tests. This proves persistence by induction. Hence for each
+helper the recorded ends are distinct original vertices, one per
+member of $U_0$, since their original paths are disjoint. The original
+$L$ and helpers send at least $2(h+1)(|C|+\delta)$ incidences into
+$C$. Some vertex of $C$ receives at least $2h+3$ and therefore
+misses at least
+\[
+ (r-h-2)-(r-2h-3)=h+1
+\]
+of the nonleaves, contradicting the choice of $X$. This proves
+the queue bound. There are at most $|V(G)|$ recorded states per
+search and at most that many strict decreases of deficiency.
+
+\subsection{Deletions and solo exchanges for two or more payer colors}
+
+Assume $b\ge2$. Call a payer $v$ \emph{deletable} if $D-v$ can be
+balanced with $b$ colors by the procedure below. For $b=2$ the
+initial graph on $D$ is bipartite of maximum degree two, and so
+remains a union of paths and even cycles after any deletion. For
+$b\ge3$ no $K_{b+1}$ occurs, since real vertices induce a triangle-free
+graph and the isolated padding remnant has order at most $b-1$.
+If there is no odd $K_{b,b}$, every deletion is admissible by
+saturation and one smaller divisible call suffices.
+
+Every vertex of an odd $K_{b,b}$ component is also deletable. To
+see this, first balance the outside graph, of order $b(s-2)+1$,
+with one extra vertex in one class. Set aside its intact exceptional
+bicliques, delete one vertex from the remaining graph (nonempty by
+congruence), balance by a single divisible call and reinsert by the
+hole procedure. This includes the case of an empty graph after
+deletion. For each intact biclique, give a singleton to the largest
+class, a triple to another and pairs to the rest. This transfers the
+extra unit to another color. In the damaged biclique $K_{b-1,b}$
+give the extra class one vertex of the odd shore and pair the even
+remainders within their shores, one pair for each other class.
+The result is equal. This explains \alg{extra} and \alg{drop},
+including the one-call bound.
+
+\paragraph{The solo test.}
+Let $v$ be a deletable solo at $c$ in the terminal target $X$.
+If $c$ is marked, export it, insert $v$ and balance $D-v$.
+Otherwise $c$ meets the $a-1$ other accessible classes, so
+$d_D(c)\le b+1$. Suppose another solo $w$ at $c$ misses $v$.
+Balance $D-v$ and replace $c$ by $v$ in $X$. If $c$ misses a
+balanced class, insert it there. This is a near coloring with larger
+access, since the class containing $w$ can reach $X$, all routes
+avoiding $X$ persist and any old exporting witness of $X$ remains.
+Otherwise the at most $b$ remaining contacts of $c$ hit all $b$
+balanced classes exactly once. Replace $w$ in its class by $c$ and
+put $w$ beside $v$ in $X$, exporting an old mark first if $X$ was
+full. This gives equality. At $b=2$ the script can first test
+$(D\setminus\{v,w\})\cup\{c\}$ by exact orientation. Solos at a
+real center are pairwise nonadjacent by triangle-freeness. Solos at
+a padding center lie in the padding clique, so the pair test skips
+that center.
+
+\paragraph{Cleaning odd bicliques.}
+We give the specialization of PW, Lemmas~9.3--9.4, used by
+\alg{clean}. Only odd $b\ge3$ needs attention. Fix one terminal
+target $X$, or the short root alone. At an exceptional component
+test every departure for a solo exit. Every vertex there spends
+$b$ contacts internally and is solo into each accessible class.
+On failure choose one such $v$ and exchange it with its recipient
+$c$ in $X$. The latter is real and unmarked, and no other payer was
+solo there, by the pair test. Thus no other payer loses its last
+contact with $X$. The new payer $c$ sees $v$ and every other
+accessible class. Routes avoiding $X$ and all its marks persist.
+
+Continue only if the inserted vertex belongs to a new odd biclique.
+Again test every departure there. On failure choose a neighbor of
+the insertion in that biclique for the next exchange. We verify
+that its recipient is an unused original member of $X$. The damaged
+initial biclique is connected of order $2b-1$. A first new biclique
+meeting it would have to restore it, joining the new vertex to all
+$b$ former neighbors of the first departure. If the new vertex is
+an original member of $X$, these neighbors were independent solos
+there, contradicting the initial tests. Every later damaged biclique
+retains its insertion with degree $b-1$ inside the payer graph.
+No subsequent insertion from the original independent $X$ can restore
+that degree. Thus no first return to such a connected remnant is
+possible. Inductively a newly formed biclique minus its insertion
+consists of untouched original payers. Earlier departures were
+saturated in their own components and had no edges to these payers.
+Consequently the unique $X$-contact of each proposed neighbor cannot
+be a previous departure. It is an unused original member, proving
+the induction. Each exchange consumes one such member, so a chain
+has at most $|X|$ exchanges. A completed chain destroys at least one
+exceptional component without leaving a new one. This gives at most
+$|V(G)|$ chains. At the end all single deletions are admissible.
+
+\subsection{A shorter count at terminal classes}
+
+Test all terminal targets after cleaning. Suppose none returns.
+Put $\delta=1$ if there is a padding payer and $\delta=0$ otherwise,
+$s'=s-\delta$, and write $B'$ for the real payers. We have
+$|B'|\ge bs'+1$ by the padding bound. For $\delta=1$ omit the one
+padding vertex in each accessible class from the count. Such a vertex
+is unmarked, since it meets every other accessible class on the
+padding. For $\delta=0$ padding centers receive no payer edges and
+may be counted with the others.
+
+For each target distribute one unit from every real payer equally
+among its neighbors there. A real unmarked center gets at most one
+solo and at most $b+1$ incidences, so receives at most
+$1+b/2=(b+2)/2\le b$. A mark $x$ gets at most $d_D(x)/2$,
+since a solo there would return. This excludes $a=1$, where the
+short target has only $s'-1$ counted positions and no marks.
+For a full terminal $X$ with $m_X$ marks the count gives
+\begin{align}
+ bs'+1&\le (s'-m_X)(b+2)/2+
+       \tfrac12\sum_{x\text{ marked in }X}d_D(x),\label{eq:units}\\
+ \sum_{x\text{ marked in }X}(d_D(x)-2b)&\ge2.\label{eq:pressure}
+\end{align}
+The second inequality uses $(b+2)/2\le b$. Some member of $X$
+has at least $2b+1$ payer neighbors, leaving at most $a-b-1$
+contacts for the $a-1$ other accessible names. Thus every terminal
+points to at least $b$ distinct accessible names and $a\ge b+1$.
+
+\paragraph{A bottom group.}
+Following the dominator argument of Wu and Peng~\cite[Section~2]{WPore},
+say that $P_0$ dominates another name if every path from that name to
+the short root passes through $P_0$. Choose $P_0$ minimizing the
+positive number $d$ of such names, and call their set $F$. The root
+is a candidate. Every member of $F$ is terminal. Indeed a name it
+dominates would also be dominated by $P_0$, by taking the suffix of
+a path at that member. It cannot dominate $P_0$, since a simple
+path from it through $P_0$ gives a suffix avoiding it. Thus its own
+positive count would be smaller. A member of $F$ points only to
+other members or $P_0$, since any other target has a path avoiding
+$P_0$. Hence $d\ge b$. This choice is computed by omitting each
+name in turn and testing reachability.
+
+\paragraph{The boundary $a=b+1$.}
+Here $d=b$ and $P_0$ is the root. Every full class is terminal,
+and \eqref{eq:pressure} gives at least two vertices in it with all
+$r=2b+1$ neighbors in $D$. Pool all accessible vertices of this
+kind in $W$. They are real, independent and have no accessible
+neighbors. If the short class contains none, transfer one from a full
+class to it. Every new full class points to the shrunken class by
+a remaining member of $W$. A lost payer contact allows a shift to
+the missed class and insertion of that payer while balancing its
+deletion. Otherwise repeat the solo tests. On failure
+\eqref{eq:pressure} contradicts the single member of $W$ in the
+enlarged class, which is terminal since every other full class points
+directly to the root.
+
+Thus the short class has at least one reserve. Delete $W$ temporarily,
+leaving cores $C_i$ with demands $p_i=s-|C_i|\ge2$ and
+$|W|=\sum_i p_i-1$. Index the short core by zero.
+First try any payer $y$ missing a core $C_i$. Insert it there with
+$p_i-1$ nonneighbors from $W$, fill all other demands arbitrarily
+and balance $D-y$. If this never works, for a payer missing $h$
+cores including $C_i$ we have
+\[
+ 2b+1\le1+\sum_{j\ne i}p_j\le d_W(y)
+ \le b+h-d_D(y)\le2b+1.
+\]
+Indeed fewer than $p_i-1$ nonneighbors are available and $y$ meets
+the other $a-h$ cores. Let $I$ be the set missing any core. If
+$I\ne\varnothing$, equality forces every such payer to miss all
+cores and have no neighbors in $D$. Applying equality for every
+$i$ gives all $p_i=2$, $|W|=2b+1$ and $N(y)=W$ for $y\in I$.
+
+Now work at $C_0$, writing $p_0=s-|C_0|$. Every center has payer
+degree at most $2b$ since $W$ was removed. Every payer meeting
+$C_0$ meets the other $b$ cores by the preceding argument, so
+\begin{equation}\label{eq:core}
+ d_D(y)+d_W(y)+d_{C_0}(y)\le b+1\qquad(y\notin I).
+\end{equation}
+Call a center with at least $b+2$ payer neighbors marked for this
+test. The following are the trials in \alg{boundary}.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item A solo at a marked center $c$ replaces it. Move $c$ to another
+core it misses, which exists since it has at most $b-1$ accessible
+neighbors. The target still needs $p_0$ reserves. There are at least
+$2b-1$ to spare, and the entrant excludes at most $b$ by
+\eqref{eq:core}. No reserve sees $c$. Balance the solo's deletion.
+\item At an unmarked center $c$ with at least $b$ solos, the center
+is real since there are at most $b-1$ padding payers. Its solos are
+independent. For $b\ge3$ if a solo $w$ has degree $b$ in $D$,
+choose a different solo $v$ and balance $D-v$. If $c$ sees every
+balanced class, it has just one neighbor in each. Replace $w$ by $c$
+there and replace $c$ by $v,w$ in the core. If $c$ misses a class,
+insert it there, replace $c$ by $v$ in the core, fill this core and
+leave a vacancy at core one. This increases access. Indeed $w$
+misses $W$ by \eqref{eq:core}, so its class reaches the target, and
+each full accessible class has a reserve pointing to the new short
+class, which consists of old accessible vertices.
+\item Otherwise try pairs $v,w$ of solos at this center and balance
+$(D\setminus\{v,w\})\cup\{c\}$, putting $v,w$ into $C_0-c$.
+For $b\ge3$ any remaining neighbor of $c$ had degree at most $b-1$
+in $D$, by \eqref{eq:core} for a nonsolo and the failed degree-$b$
+test for a solo. The inserted $c$ has degree at most $b-1$.
+The bound $\Delta\le b$ persists and no new saturated exception can
+use $c$. Thus the first such pair works by a divisible call.
+\end{enumerate}
+In the last two trials a pair needs $p_0-1$ reserves and excludes
+at most $2b$ with at least $2b$ to spare. A single entrant needs
+$p_0$ and excludes at most $b$ with at least $2b-1$ to spare.
+Fill the constrained core first. All remaining slots require exactly
+the remaining reserves, which meet no old accessible vertices.
+
+For $b=2$ in (iii), two solos with at most one additional nonsolo
+suffice, since the nonsolo has degree at most one in $D$ by
+\eqref{eq:core}. Adding $c$ after deleting the pair then gives paths
+and even cycles. With three solos, delete all three temporarily.
+The remaining order is even. It is enough to balance it with the
+remaining neighbors of some deleted solo on one side. Put that solo
+on the other side and $c$ on the first. This works immediately if
+the solo has at most one neighbor left or both are in one component,
+by the original bipartition. In different components the neighbors
+are path ends. An even-order path can be reversed freely. On two
+odd-order paths both ends are on their larger shores, which can be
+oriented alike if at least four odd-order paths remain, orienting
+half the larger shores each way. Failure for all three solos would
+therefore require exactly two odd-order paths, each receiving three
+contacts from the deleted vertices. Each path has room for only two
+such incidences, including an isolate. This proves the pair test
+of PW, Lemma~8.7, in the required case.
+
+On failure of all trials, split one unit from each payer outside $I$
+among its contacts in $C_0$. A marked center receives at most
+$2b/2=b$. An unmarked center has at most $b-1$ solos and at most
+$b+1$ payer contacts, hence receives at most $b$, also for a padding
+center. Thus $bs+1-|I|\le b(s-p_0)$ and
+$|I|\ge bp_0+1\ge2b+1$. The earlier equalities give a saturated
+$K_{2b+1,2b+1}$ on $W$ and $I$ by the degree cap. This contradicts
+the prefix exclusions and proves the boundary case.
+
+\subsection{Counting terminals and moving the vacancy}
+
+Suppose $a\ge b+2$. Write $\lambda_0$ for the number of terminals.
+A member of a class in $F$ meets all $a-d-1$ names outside
+$F\cup\{P_0\}$, so its payer degree is at most $b+1+d$.
+Inserting this into \eqref{eq:units} and counting solos over all
+terminals gives
+\begin{align}
+ (d-1)m_X&\ge(b-2)s'+2 \qquad(X\in F),\label{eq:bottom}\\
+ (\lambda_0-b)|B'|&\le\lambda_0s'-
+                 \sum_{X\ {\rm terminal}}m_X .\label{eq:allsolo}
+\end{align}
+Indeed each real payer has at most $b$ edges beyond one per accessible
+name, so it is solo in at least $\lambda_0-b$ terminals. Every real
+recipient is unmarked and receives at most one solo.
+We have $\lambda_0\ge d\ge b$. If $\lambda_0\ge b+2$, then
+$b(\lambda_0-b)\ge\lambda_0$ for $b\ge2$, contradicting
+\eqref{eq:allsolo} since $|B'|>bs'$. If $\lambda_0=b+1$, the mark
+sum is at most $s'-1$, whereas for $b\ge3$ the bottom classes alone
+need at least $d((b-2)s'+2)/(d-1)>s'-1$ by \eqref{eq:bottom}.
+
+If $\lambda_0=b$ then $d=b$, every member of $F$ points to $P_0$
+by the $b$-target bound, and $P_0$ is not the root since $a\ge b+2$.
+Take a simple path from $P_0$ to the root. It avoids $F$, whose only
+exit is through $P_0$. It includes every name outside $F$. Otherwise
+attach all of $F$ directly to $P_0$ and attach each omitted name by
+an arc decreasing its distance to this tree. A name at maximum
+positive distance is a leaf, hence a terminal outside $F$. The
+members of $F$ are already known to be terminal in the digraph,
+whether or not they are leaves of this particular tree. This
+contradicts $\lambda_0=b$.
+
+Shift the vacancy along this path to $P_0$. Its reversed arcs give
+outside routes to $P_0$, and every member of $F$ still points to
+the shrunken $P_0$. If a payer loses a contact, shift to the missed
+class and insert that payer, balancing its deletion. Otherwise the
+reversed outside path has a leaf other than $P_0$ and all of $F$
+can be attached directly to $P_0$. There are now at least $b+1$
+terminals. Repeating the solo tests and count once finishes for
+$b\ge3$ and leaves only $b=2$ with three terminals.
+
+\subsection{Two payer colors and two helpers}
+
+Let $b=2$, $\lambda_0=3$ and $a\ge4$. Choose $X\in F$ and call
+the other two terminals helpers, denoted by $H_1,H_2$. We keep
+$X$ fixed and exchange vertices between helpers and $D$.
+Here $d=2$ or $3$. If $d=3$, each $x\in X$ meets every accessible
+name outside the three terminals and $P_0$. For $d=2$ it meets
+all names outside its sibling pair and $P_0$, including the outside
+helper. Thus in either case at least $a-4$ neighbors are outside
+$D,H_1,H_2$, giving
+\begin{equation}\label{eq:six}
+ d_D(x)+d_{H_1}(x)+d_{H_2}(x)\le6\qquad(x\in X).
+\end{equation}
+This bound persists because the union of the three sets on the
+left is fixed.
+
+\paragraph{Preserving the three terminals.}
+Each trial removes an unmarked helper vertex and replaces it by a
+payer solo there. All other names have routes avoiding the changed
+helper, and its own first witness on a simple route survives.
+We verify that after an adopted trial the same three names are
+terminal whenever the repeated solo tests fail.
+
+For $d=2$ each sibling points directly to $P_0$, since there are
+only two possible targets and both are necessary. Every nonterminal
+dominates at least two terminals. Indeed, among it and the nonterminal
+names it dominates take one with minimum positive descendant count.
+All its descendants are terminal by the strict containment argument
+above, and there are at least $d$ of them. Since only one terminal
+is outside $F$, every nonterminal other than $P_0$ dominates a
+sibling and hence $P_0$, by the direct sibling exits. A simple path
+from $P_0$ to the root avoiding the outside helper therefore contains
+every nonterminal and avoids $F$. The outside helper has a route
+avoiding $P_0$ by the definition of $F$, hence avoiding $F$ as well.
+Keep these routes and the two direct exits. Their only sources in
+the three terminals use marked witnesses and none of their targets
+is a terminal. They persist throughout the exchanges and certify
+terminality of all three names.
+
+For $d=3$ the names outside $F$ have routes entirely outside it.
+For $P_0$ take any simple path, and for the others take paths avoiding
+$P_0$. At least two members of $F$ point directly to $P_0$, since
+a unique exit would dominate the other two and thus fail to be
+terminal. These direct witnesses also persist. If omitting one of
+the three names now blocks another, the omitted name has a direct
+exit and at most one other name is blocked. This blocked name is
+itself terminal, since the others have outside routes or direct
+exits. It can point only to the omitted name, as every other possible
+target can reach the root without that name. Failure of its solo
+test would give at least two targets by \eqref{eq:pressure}, a
+contradiction.
+
+\paragraph{The incidence budget.}
+Let $Y$ be the payers with at least two contacts in $X$, let $U$
+be the centers in $X$ receiving a solo and put $Z=X\setminus U$,
+$z=|Z|$. A padding payer, if present, is the only one and is solo
+at a padding center. Failed tests therefore give one solo at every
+member of $U$, and all such centers are unmarked. Thus
+\[
+ |D\setminus Y|=|U|=s-z,\qquad |Y|=s+z+1,\qquad
+ \sigma=\sum_{c\in U}(3-d_D(c))\ge0 .
+\]
+Write $E(W)=e(H_1,W)+e(H_2,W)$ for $W\subseteq X$.
+Counting payer incidences and then using \eqref{eq:six} gives
+\begin{align*}
+ e(D,Z)&\ge2|Y|+|U|-3|U|+\sigma=4z+2+\sigma,\\
+ E(Z)&\le6z-e(D,Z)\le2z-2-\sigma,\\
+ E(U)&\le5|U|-e(D,U)=2|U|+\sigma .
+\end{align*}
+For the last inequality each member of $U$ meets all $a-3$ other
+accessible names outside $X$ and the helpers, leaving at most
+$r-(a-3)=5$ incidences. Consequently $E(X)\le2s-2$.
+
+\paragraph{Requests and exchanges.}
+For each $y\in Y$ make a request at every helper in which it has
+exactly one neighbor, the endpoint of that request. All these payers
+are real. The endpoints are distinct and unmarked, since a marked
+recipient or two real solos at one recipient would give an exit.
+Every $y$ has at least one request, since it spends at least one of
+its two contacts beyond the compulsory $a$ in $X$. Having only one
+request requires exactly two hits in $X$, a doubled helper and no
+neighbor in $D$.
+
+An endpoint $v$ meets $X$. If it meets $X$ at least twice, count
+those incidences. Otherwise write $N_X(v)=\{c\}$ and try exchanging
+$y$ with $v$ in its helper $H$, giving
+\[
+ H'=(H\setminus\{v\})\cup\{y\},\qquad
+ D'=(D\setminus\{y\})\cup\{v\}.
+\]
+The class $H'$ is independent. No other payer loses its last contact
+there, and $v$ meets $y$ and all other accessible classes. Thus
+$\Delta(G[D'])\le2$. If $G[D']$ is bipartite, its odd order permits
+sizes $s,s+1$ by orienting odd paths. Repeat all terminal solo tests
+and, if none returns, adopt the exchange. The terminal argument
+above applies and $|Y|$ decreases by one, since $X$ is unchanged.
+
+Otherwise an odd cycle in $D'$ contains $v$ because $D$ was
+bipartite. We show that $c\in Z$ unless a repair succeeds.
+If $c$ misses $H'$, shift the vacancy to $H'$ along a path avoiding
+$X$. Such a path existed by terminality of $X$ and its first witness
+survives since $v$ was unmarked. Put $c$ in the shrunken helper,
+replace $c$ by $v$ in $X$ and balance $D-y$.
+
+Suppose then that $c\in U$ and still meets $H'$. It continues to
+meet every other accessible name, so it has at most three contacts
+in $D'$. They include $v$ and its original solo $t\ne y$, which are
+nonadjacent by triangle-freeness at the real center $c$. Export a
+mark from $X$ along an old route avoiding $H$, available by
+terminality of $H$. This mark is distinct from $c$. Replace the
+exported vertex and $c$ in $X$ by $v,t$, and balance
+$(D\setminus\{y,t\})\cup\{c\}$. In this last graph $c$ has at most
+one neighbor. Such a neighbor was not a second solo at $c$ and
+therefore saw $X$ at least twice. Its old degree in $D$ was at most
+one. Adding $c$ thus leaves paths and even cycles of even total
+order, so orientation succeeds. The same placement works with any
+successful export from $X$ in the changed classes, since $c$ is
+still unmarked.
+
+If no trial returns or is adopted, each member of $Y$ accounts for
+two distinct helper incidences into $X$, except for a possible loss
+of one when its only request has a single contact and the odd-cycle
+test fails. Every loss uses a distinct incidence into $Z$. Hence
+\[
+ E(X)\ge2|Y|-E(Z)\ge2(s+z+1)-(2z-2)=2s+4,
+\]
+contradicting $E(X)\le2s-2$. At most $|D|$ adoptions are possible.
+This finishes the two-color case without saving any deletion order.
+
+\paragraph{Cost of the specialization.}
+Every internal trial uses scans, path searches, matching or exact
+two-color orientation until an exit is committed. In particular,
+when the solo test balances a deletion before distinguishing its two
+outcomes, both outcomes end the phase. Likewise the first eligible
+pair at the boundary for $b\ge3$ has a guaranteed balance. A phase
+therefore requests at most one smaller divisible coloring. A near
+return strictly increases access, so there is at most one such call
+at each smaller palette per edge insertion. At bounded top palette
+the nonrecursive work per insertion is polynomial by the queue,
+cleaning and adoption bounds. Induction on the palette, with at most
+quadratically many insertions per call, proves polynomial cost.
+The padding remains a disjoint clique smaller than the current
+palette in every such call. The large-palette bound of
+\Thm{thm:main} counts the cut tree separately from this bounded-palette
+work.
+
+\subsection{What the finite checks establish}
+
+The full suite reports 107 named checks, \alg{NC-01} through
+\alg{NC-107}. All arithmetic uses integers or exact rational numbers,
+with zero floating-point operations. In particular the survival tests
+multiply rational factors directly. The source check excludes floating
+literals, calls to \alg{float}, true division and assertions that
+optimization could suppress. The ranges below identify the tests
+by the numerical suffix of their names.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}lL{.79\linewidth}@{}}
+\toprule
+Checks & Finite comparisons and constructions\\
+\midrule
+01--04 & Source restrictions, exhaustive placement at small order,
+complement matching and independent sets.\\
+05--11 & Recurrence, edge correction, lost incidences and deletion
+on bipartite examples and cycle blow-ups.\\
+12--18 & Saturation, seeding, maximizing quotas, symmetry, slopes,
+singleton and batch gains.\\
+19--28 & Stopping degrees, reservations, pool sizes, completed cuts
+and traces of all three kinds of move.\\
+29--34 & Integer slack, rounded orders, a forced rerounding and
+survival products for both selection orders.\\
+35--47 & Path shifts, holes, circuits, orientation, solo exits,
+damaged bicliques, matching deficiency and helper switches.\\
+48--53 & Compensation, three-color cycles, bottom-group inequalities
+and edge-prefix repairs.\\
+54--68 & Exceptional components, transfers, regular examples,
+padding, nondivisible orders and saturated triangle-free inputs.\\
+69--78 & Dense Ore examples, removal of the high class, odd and even
+shores, cliques, rigidity and strict-bound controls.\\
+79--84 & \Prop{prop:integral}, a rigid remainder and assemblies
+using divisible and rounded recursive cuts.\\
+85--92 & Neighborhood restriction, both sampling procedures, trimming,
+rounding margins, cuts with triangles and placement comparisons.\\
+93--99 & Weighted extension, rollback, conditional expectations,
+enumeration of half palettes and final split certificates.\\
+100--103 & \Prop{prop:reservation}, including the unique reservation,
+clique count, rejected completion and parent coloring.\\
+104--107 & \Prop{prop:shared}, including strict scores, the lower
+bound from the clique partition and an attaining coloring.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The reported full run counted 805 constructions, 160 negative cases,
+278 recursive cuts at divisible orders and 112 rounded cuts.
+The separate exhaustive sweep covered all $13{,}349$ labeled
+six-vertex graphs with $\Theta\le6$ at $r=3$, comparing independent
+placement with the obstruction test and complement pairing.
+There were 78 unrestricted splits, 17 instances for
+\Prop{prop:reservation} and 12 for \Prop{prop:shared}. These counters
+overlap. The coloring checks inspect coverage, independence and class
+sizes. Exhaustive placement is used only as a small-instance oracle.
+
+These checks exercise the algorithmic mechanisms, finite bounded-clique
+splits and the obstruction families. The sampling tests include
+rescaled finite parameters. They do not reach the analytic cutoffs
+or establish any unbounded assertion. The general independent-set
+guarantee and the running time are proved above. The construction at
+arbitrary bounded-clique leaves containing triangles rests on PW,
+Theorem~1.8.
+
+\section{Open Problems}\label{sec:open}
+
+Can one construct an equitable $r$-coloring whenever one exists in
+deterministic polynomial time with an absolute exponent for
+$\Delta(G)\le r$, without a fixed clique bound? The corresponding
+question for $\Theta(G)\le2r$ also remains open. For the first,
+\Thm{thm:split} leaves the problem of choosing a cut whose classes
+can be completed and whose children are eligible.
+\Prop{prop:shared} shows why one cannot impose a fixed bound on
+shared classes at an arbitrary local maximum. For the second, even
+with a fixed clique bound it would be useful to remove the size
+and divisibility conditions of \Thm{thm:ore}.
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, shaped the framework and proof strategy, and take responsibility for the content of the paper. An AI assistant (Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begingroup
+\small
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{.24em}
+
+\bibitem{AKS}
+M. Ajtai, J. Koml\'os and E. Szemer\'edi,
+\emph{A note on Ramsey numbers},
+J. Combin. Theory Ser.~A \textbf{29} (1980), no.~3, 354--360.
+
+\bibitem{AEKS}
+M. Ajtai, P. Erd\H{o}s, J. Koml\'os and E. Szemer\'edi,
+\href{https://doi.org/10.1007/BF02579451}{\emph{On Tur\'an's theorem for sparse graphs}},
+Combinatorica \textbf{1} (1981), no.~4, 313--317.
+
+\bibitem{Brooks}
+R.~L. Brooks,
+\href{https://doi.org/10.1017/S030500410002168X}{\emph{On colouring the nodes of a network}},
+Proc. Cambridge Philos. Soc. \textbf{37} (1941), no.~2, 194--197.
+
+\bibitem{CLW}
+B.-L. Chen, K.-W. Lih and P.-L. Wu,
+\href{https://doi.org/10.1006/eujc.1994.1047}{\emph{Equitable coloring and the maximum degree}},
+European J. Combin. \textbf{15} (1994), no.~5, 443--447.
+
+\bibitem{CLSW}
+Y. Cheng, Z. Li, W. Sun and G. Wang,
+\emph{A step toward Chen--Lih--Wu conjecture}, preprint,
+\href{https://arxiv.org/abs/2511.03957}{arXiv:2511.03957}, 2025.
+
+\bibitem{DDMNS}
+E. Davies, A. Dhawan, A. Methuku, H. Nguyen and J. Seo,
+\emph{Fractional colorings of $K_r$-free graphs with local demands}, preprint,
+\href{https://arxiv.org/abs/2611.04297}{arXiv:2611.04297}, 2026.
+
+\bibitem{HS}
+A. Hajnal and E. Szemer\'edi,
+\emph{Proof of a conjecture of P. Erd\H{o}s},
+in Combinatorial Theory and Its Applications, II (Balatonf\"ured, 1969),
+Colloq. Math. Soc. J\'anos Bolyai \textbf{4}, North-Holland,
+Amsterdam, 1970, 601--623.
+
+\bibitem{HR}
+M.~M. Halld\'orsson and J. Radhakrishnan,
+\href{https://www.cs.helsinki.fi/njc/njc1_papers/number4/paper5.pdf}{\emph{Improved approximations of independent sets in bounded-degree graphs via subgraph removal}},
+Nordic J. Comput. \textbf{1} (1994), no.~4, 475--492.
+
+\bibitem{KKore}
+H.~A. Kierstead and A.~V. Kostochka,
+\href{https://doi.org/10.1016/j.jctb.2007.07.003}{\emph{An Ore-type theorem on equitable coloring}},
+J. Combin. Theory Ser.~B \textbf{98} (2008), no.~1, 226--234.
+
+\bibitem{KKrig}
+H.~A. Kierstead and A.~V. Kostochka,
+\href{https://doi.org/10.1007/s00493-010-2420-7}{\emph{Equitable versus nearly equitable coloring and the Chen--Lih--Wu conjecture}},
+Combinatorica \textbf{30} (2010), no.~2, 201--216.
+
+\bibitem{KKMS}
+H.~A. Kierstead, A.~V. Kostochka, M. Mydlarz and E. Szemer\'edi,
+\href{https://doi.org/10.1007/s00493-010-2483-5}{\emph{A fast algorithm for equitable coloring}},
+Combinatorica \textbf{30} (2010), no.~2, 217--224.
+
+\bibitem{PWclw}
+Q. Peng and P. Wu,
+\emph{Proof of the Chen--Lih--Wu Conjecture on Equitable Coloring},
+preprint, 2026, \doi{10.5281/zenodo.25116079}.
+
+\bibitem{PWreed}
+Q. Peng and P. Wu,
+\emph{Equitable Coloring at the Local Reed Midpoint for Sufficiently Large Orders},
+preprint, 2026, \doi{10.5281/zenodo.25123980}.
+
+\bibitem{PWfast}
+Q. Peng and P. Wu,
+\emph{Fast Equitable Coloring under the Strict Ore Bound and Algorithms at Equality},
+preprint, 2026, \doi{10.5281/zenodo.25140776}.
+
+\bibitem{Shearer}
+J.~B. Shearer,
+\href{https://doi.org/10.1016/0012-365X(83)90273-X}{\emph{A note on the independence number of triangle-free graphs}},
+Discrete Math. \textbf{46} (1983), no.~1, 83--87.
+
+\bibitem{WPj}
+P. Wu and Q. Peng,
+\emph{Deterministic Polynomial-Time Equitable Johansson Coloring,
+Exact Second-Order Order Thresholds, and Equitable List and DP-Coloring},
+preprint, 2026, \doi{10.5281/zenodo.25122238}.
+
+\bibitem{WPore}
+P. Wu and Q. Peng,
+\emph{Proof of the Kierstead--Kostochka Ore-Type Equitable Coloring Conjecture},
+preprint, 2026, \doi{10.5281/zenodo.25142635}.
+
+\end{thebibliography}
+\endgroup
+\end{document}
